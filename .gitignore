@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Evidence uploaded by users
+/uploads/
+
+# Build output
+/target/
+
+# Editors
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
