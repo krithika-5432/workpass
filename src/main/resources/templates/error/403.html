@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('You cannot open this page', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="reading">
+    <p>Your role does not have permission to do this, or the page was open for too long. Go back and try again.</p>
+    <p><a th:href="@{${me == null ? '/' : '/dashboard'}}" th:text="${me == null ? 'Back to the home page' : 'Back to the dashboard'}">Back</a></p>
+  </div>
+</div>
+</body>
+</html>

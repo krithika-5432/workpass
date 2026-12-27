@@ -1,0 +1,90 @@
+/* Every colour, size and space used by the website. Change them only here. */
+
+@font-face {
+  font-family: "Cabin";
+  src: url("../fonts/cabin-latin-500-normal.woff2") format("woff2");
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cabin";
+  src: url("../fonts/cabin-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Cabin";
+  src: url("../fonts/cabin-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-latin-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Nunito";
+  src: url("../fonts/nunito-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("../fonts/noto-sans-tamil-tamil-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("../fonts/noto-sans-tamil-tamil-600-normal.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  --page: #f6f6f6;
+  --surface: #ffffff;
+  --navy: #050f37;
+  --text: #0d1440;
+  --text-secondary: #5c6480;
+  --border: #dfe2ea;
+  --field-border: #8a91a8;
+  /* The red of large areas and icons. White text on it needs the darker one. */
+  --red: #ff0000;
+  --primary: #e60000;
+  --primary-hover: #b80000;
+  --blue: #1e63d0;
+  --success: #1a6b43;
+  --warning: #8a5300;
+  --danger: #a3001b;
+
+  --font: "Nunito", "Noto Sans Tamil", sans-serif;
+  --font-heading: "Cabin", "Noto Sans Tamil", sans-serif;
+
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-6: 48px;
+  --space-8: 80px;
+
+  --shadow: 0 10px 30px rgb(5 15 55 / 8%);
+  --content-width: 1170px;
+}

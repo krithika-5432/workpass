@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('My reports', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/reports}">
+    <div><label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${#strings.equals(param.status, s.name())}"></option>
+      </select></div>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+  </form>
+  <p class="empty" th:if="${reports.isEmpty()}">There are no reports here. To add one, open a work first.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="My reports" th:unless="${reports.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Report</th><th scope="col">Work</th><th scope="col">Status</th></tr></thead>
+      <tbody><tr th:each="report : ${reports}">
+        <td class="text-nowrap" th:text="${@indianFormat.date(report.eventDate)}"></td>
+        <td th:text="${report.type.label()}"></td>
+        <th scope="row"><a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.summary()}"></a></th>
+        <td th:text="${report.work.title}"></td>
+        <td class="text-nowrap"><span th:class="${report.status.style()}" th:text="${report.status.label()}"></span></td></tr></tbody>
+    </table>
+  </div>
+  <th:block th:replace="~{fragments/parts :: pager(${reports})}"></th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(${contractor == null ? 'Add contractor' : 'Edit contractor'}, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/contractors}">Contractors</a>
+    <a th:if="${contractor != null}" th:href="@{/contractors/{id}(id=${contractor.id})}" th:text="${contractor.name}"></a>
+    <span th:text="${contractor == null ? 'Add contractor' : 'Edit'}"></span></nav>
+  <form class="form-page" method="post" novalidate th:object="${form}"
+        th:action="${contractor == null} ? @{/contractors/new} : @{/contractors/{id}/edit(id=${contractor.id})}">
+    <div class="form-grid">
+      <div><label class="form-label" for="name">Name</label>
+        <input class="form-control" th:field="*{name}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('name')}"></p></div>
+      <div><label class="form-label" for="nameTamil">Name in Tamil (optional)</label>
+        <input class="form-control" lang="ta" th:field="*{nameTamil}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('nameTamil')}"></p></div>
+      <div><label class="form-label" for="registrationNumber">Registration number</label>
+        <input class="form-control" th:field="*{registrationNumber}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('registrationNumber')}"></p></div>
+      <div><label class="form-label" for="contractorClass">Class</label>
+        <select class="form-select" th:field="*{contractorClass}" th:errorclass="is-invalid">
+          <option value="">Choose a class</option>
+          <option th:each="c : ${classes}" th:value="${c}" th:text="${c}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('contractorClass')}"></p></div>
+    </div>
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">Save contractor</button>
+      <a class="btn btn-outline-primary" th:href="${contractor == null} ? @{/contractors} : @{/contractors/{id}(id=${contractor.id})}">Cancel</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

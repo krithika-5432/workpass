@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Why this score', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here">
+    <a th:if="${me.role().name() != 'CONTRACTOR'}" th:href="@{/contractors}">Contractors</a>
+    <a th:href="@{/contractors/{id}(id=${contractor.id})}" th:text="${contractor.name}"></a> <span>Why this score</span></nav>
+  <th:block th:if="${snapshot.score != null}">
+    <div class="sum">
+      <div><strong>100</strong>Every contractor starts here</div>
+      <div><strong th:text="|- ${@indianFormat.number(100 - snapshot.score)}|">- 17.5</strong>Lost through verified records</div>
+      <div class="result"><strong th:text="${@indianFormat.number(snapshot.score)}">82.5</strong><span th:text="${snapshot.grade.label()}">Good</span></div>
+    </div>
+    <section class="page-section">
+      <h2>Where the points were lost</h2>
+      <p class="empty" th:if="${reasons.isEmpty()}">No points were lost.</p>
+      <div class="table-scroll full-height" tabindex="0" role="region" aria-label="Where the points were lost" th:unless="${reasons.isEmpty()}">
+        <table class="table">
+          <thead><tr><th scope="col">Reason</th><th scope="col">Work</th><th scope="col">Part</th><th scope="col">Share</th><th scope="col" class="number">Points</th></tr></thead>
+          <tbody><tr th:each="r : ${reasons}">
+            <th scope="row"><a th:if="${r.recordId() != null}" th:href="@{/reports/{id}(id=${r.recordId()})}" th:text="${r.text()}"></a><span th:if="${r.recordId() == null}" th:text="${r.text()}"></span></th>
+            <td th:text="${r.work()}"></td><td th:text="${r.part()}"></td>
+            <td><progress th:value="${r.points()}" th:max="${reasons[0].points()}" aria-hidden="true"></progress></td>
+            <td class="number" th:text="|-${@indianFormat.number(r.points())}|"></td></tr></tbody>
+          <tfoot><tr><th scope="row" colspan="4" th:text="|Total lost. 100 minus this is ${@indianFormat.number(snapshot.score)}.|"></th>
+            <td class="number" th:text="|-${@indianFormat.number(100 - snapshot.score)}|"></td></tr></tfoot>
+        </table>
+      </div>
+      <p class="field-help">Select a reason to open its record, its photos and the names of the people who checked it.</p>
+    </section>
+  </th:block>
+  <th:block th:replace="~{fragments/parts :: held(${underDispute})}"></th:block>
+  <h2 class="page-section" th:unless="${result.works().isEmpty()}">The full calculation</h2>
+  <p th:if="${snapshot.score != null}" th:text="|The score is ${@indianFormat.number(snapshot.score)} (${snapshot.grade.label()}). It uses scoring rules version ${snapshot.scoringVersion.versionNumber} and last changed on ${@indianFormat.dateTime(snapshot.calculatedAt)}.|"></p>
+  <p th:if="${snapshot.score == null}" th:text="|There is not enough data for a score. ${result.works().size()} works can be counted, and ${rules.minimumWorks()} are needed.|"></p>
+
+  <section class="block" th:each="work : ${result.works()}">
+    <h3><a th:href="@{/works/{id}(id=${work.workId()})}" th:text="${work.title()}"></a></h3>
+    <p class="secondary" th:text="|Finished on ${@indianFormat.date(work.finishedOn())}|"></p>
+    <div class="table-scroll" tabindex="0" role="region" th:aria-label="${work.title()}">
+      <table class="table">
+        <thead><tr><th scope="col">Part</th><th scope="col">Points lost, and the record</th><th scope="col" class="number">Value</th><th scope="col" class="number">Weight</th><th scope="col" class="number">Points</th></tr></thead>
+        <tbody>
+          <tr th:each="part : ${work.parts()}">
+            <th scope="row" th:text="${part.name()}"></th>
+            <td>
+              <span th:if="${part.lines().isEmpty()}">None</span>
+              <div th:each="line : ${part.lines()}">
+                <a th:if="${line.recordId() != null}" th:href="@{/reports/{id}(id=${line.recordId()})}" th:text="${line.text()}"></a>
+                <span th:if="${line.recordId() == null}" th:text="${line.text()}"></span>
+                <span th:text="|-${@indianFormat.number(line.deduction())}|"></span>
+              </div>
+            </td>
+            <td class="number" th:text="${@indianFormat.number(part.value())}"></td>
+            <td class="number" th:text="|${@indianFormat.number(part.weight())}%|"></td>
+            <td class="number" th:text="${@indianFormat.number(part.points())}"></td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="4" th:text="${work.capped() ? 'Score of this work, limited to ' + @indianFormat.number(rules.abandonedWorkCap()) + ' because it was abandoned' : 'Score of this work'}"></th>
+          <td class="number" th:text="${@indianFormat.number(work.score())}"></td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section" th:unless="${result.works().isEmpty()}">
+    <h2>Average of the works</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Average of the works">
+      <table class="table">
+        <thead><tr><th scope="col">Work</th><th scope="col" class="number">Score</th><th scope="col" class="number">Size</th><th scope="col" class="number">Age</th><th scope="col" class="number">Counts</th><th scope="col" class="number">Score x counts</th></tr></thead>
+        <tbody>
+          <tr th:each="work : ${result.works()}">
+            <th scope="row" th:text="${work.title()}"></th>
+            <td class="number" th:text="${@indianFormat.number(work.score())}"></td>
+            <td class="number" th:text="|x ${@indianFormat.number(work.sizeFactor())}|"></td>
+            <td class="number" th:text="|x ${@indianFormat.number(work.ageFactor())}|"></td>
+            <td class="number" th:text="${@indianFormat.number(work.weight())}"></td>
+            <td class="number" th:text="${@indianFormat.number(work.weightedScore())}"></td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="4">Total</th>
+          <td class="number" th:text="${@indianFormat.number(result.totalWeight())}"></td>
+          <td class="number" th:text="${@indianFormat.number(result.totalWeightedScore())}"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="block" th:if="${snapshot.score != null}"
+       th:text="|${@indianFormat.number(result.totalWeightedScore())} divided by ${@indianFormat.number(result.totalWeight())} is ${@indianFormat.number(snapshot.score)}, rounded to one decimal place.|"></p>
+  </section>
+
+  <section class="page-section" th:unless="${result.leftOut().isEmpty()}">
+    <h2>Works that are not counted</h2>
+    <ul class="plain-list">
+      <li th:each="work : ${result.leftOut()}"><a th:href="@{/works/{id}(id=${work.workId()})}" th:text="${work.title()}"></a>:
+        <span th:text="${work.reason()}"></span></li>
+    </ul>
+  </section>
+  <p class="page-section"><a th:href="@{/scoring-method}">Read the scoring method</a></p>
+</div>
+</body>
+</html>

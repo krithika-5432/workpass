@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Scoring rules', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p>Only one version is current. A published version is never edited, so an old score can always be explained.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Versions">
+    <table class="table">
+      <thead><tr><th scope="col">Version</th><th scope="col">Status</th><th scope="col">Created</th><th scope="col">Published</th></tr></thead>
+      <tbody><tr th:each="v : ${versions}">
+        <th scope="row"><a th:href="@{/admin/scoring/{id}(id=${v.id})}" th:text="|Version ${v.versionNumber}|"></a></th>
+        <td th:text="${v.status.label()}"></td>
+        <td th:text="|${@indianFormat.date(v.createdAt.toLocalDate())}${v.createdBy == null ? '' : ', ' + v.createdBy.name}|"></td>
+        <td th:text="${v.publishedAt == null ? 'Not yet' : @indianFormat.dateTime(v.publishedAt)}"></td></tr></tbody>
+    </table>
+  </div>
+  <form class="block" method="post" th:unless="${hasDraft}" th:action="@{/admin/scoring}">
+    <button type="submit" class="btn btn-primary">Create version</button>
+    <p class="field-help">The new version starts as a copy of the current one.</p>
+  </form>
+  <p class="field-help block" th:if="${hasDraft}">Publish the draft before creating another version.</p>
+</div>
+</body>
+</html>

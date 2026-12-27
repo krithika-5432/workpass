@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Disputes', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/disputes}">
+    <div><label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${#strings.equals(param.status, s.name())}"></option>
+      </select></div>
+    <div class="check"><input type="checkbox" id="waiting" name="waiting" value="true" th:checked="${#strings.equals(param.waiting, 'true')}"><label for="waiting">Not decided yet</label></div>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+  </form>
+  <p class="empty" th:if="${disputes.isEmpty()}">There are no disputes here.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Disputes" th:unless="${disputes.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Raised</th><th scope="col">Record</th><th scope="col">Work</th><th scope="col">Contractor</th><th scope="col">Status</th></tr></thead>
+      <tbody><tr th:each="d : ${disputes}">
+        <td class="text-nowrap" th:text="${@indianFormat.date(d.createdAt.toLocalDate())}"></td>
+        <th scope="row"><a th:href="@{/disputes/{id}(id=${d.id})}" th:text="${d.report.summary()}"></a></th>
+        <td th:text="${d.report.work.title}"></td><td th:text="${d.report.work.contractor.name}"></td>
+        <td class="text-nowrap"><span th:class="${d.status.style()}" th:text="${d.status.label()}"></span></td></tr></tbody>
+    </table>
+  </div>
+  <th:block th:replace="~{fragments/parts :: pager(${disputes})}"></th:block>
+</div>
+</body>
+</html>

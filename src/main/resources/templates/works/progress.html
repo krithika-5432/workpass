@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Update progress', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works}">Works</a> <a th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a> <span>Update progress</span></nav>
+  <form class="form-page" method="post" th:action="@{/works/{id}/progress/new(id=${work.id})}">
+    <div class="short"><label class="form-label" for="percent">Progress, in percent</label>
+      <input class="form-control" id="percent" name="percent" type="number" min="0" max="100" required th:value="${percent}">
+      <p class="field-help" th:text="|It is ${work.progressPercent}% now.|"></p></div>
+    <div><label class="form-label" for="note">What was done</label>
+      <textarea class="form-control" id="note" name="note" rows="4" maxlength="500" th:text="${note}"></textarea></div>
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">Save progress</button>
+      <a class="btn btn-outline-primary" th:href="@{/works/{id}(id=${work.id})}">Cancel</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

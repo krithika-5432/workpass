@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Style guide', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="secondary">The parts every page is built from. All names and figures here are made up,
+    and the buttons are samples that do nothing.</p>
+
+  <section class="page-section">
+    <h2>Passport register</h2>
+    <div class="register">
+      <div class="register-head">
+        <div>
+          <h3>Vaigai Civil Works</h3>
+          <p lang="ta">வைகை கட்டுமானப் பணிகள்</p>
+          <p class="secondary">Class II, registration DRDA-2019-0147</p>
+        </div>
+        <p class="register-score"><strong>83</strong> Good</p>
+      </div>
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Part</th>
+            <th scope="col" class="number">Value</th>
+            <th scope="col" class="number">Weight</th>
+            <th scope="col" class="number">Points</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="part : ${scoreParts}">
+            <th scope="row" th:text="${part.name}">Time</th>
+            <td class="number" th:text="${part.value}">70</td>
+            <td class="number" th:text="|${part.weight}%|">30%</td>
+            <td class="number" th:text="${part.points}">21.0</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <th scope="row" colspan="3">Total</th>
+            <td class="number">83.0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>Table</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Example works">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Work</th>
+            <th scope="col">Block</th>
+            <th scope="col" class="number">Value</th>
+            <th scope="col">Due date</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="work : ${works}">
+            <th scope="row" th:text="${work.title}">Check dam</th>
+            <td th:text="${work.block}">Melur</td>
+            <td class="number" th:text="${@indianFormat.money(work.value)}">Rs 12,50,000</td>
+            <td class="text-nowrap" th:text="${@indianFormat.date(work.dueDate)}">05 Mar 2027</td>
+            <td class="text-nowrap"><span th:class="${work.statusStyle}" th:text="${work.status}">In progress</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>Buttons</h2>
+    <div class="button-row">
+      <button type="button" class="btn btn-primary">Verify report</button>
+      <button type="button" class="btn btn-outline-primary">Return report</button>
+      <button type="button" class="btn btn-danger">Report abandonment</button>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>Form</h2>
+    <div class="form-grid">
+      <div>
+        <label class="form-label" for="days">Days delayed</label>
+        <input class="form-control is-invalid" id="days" type="text" inputmode="numeric" value="0"
+               aria-invalid="true" aria-describedby="days-error">
+        <p class="field-error" id="days-error">Enter 1 or more days.</p>
+      </div>
+      <div>
+        <label class="form-label" for="cause">Cause</label>
+        <select class="form-select" id="cause" aria-describedby="cause-help">
+          <option>Contractor</option>
+          <option>Department</option>
+          <option>Natural</option>
+          <option>Other</option>
+        </select>
+        <p class="field-help" id="cause-help">Only contractor causes can reduce a score.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>Messages</h2>
+    <p class="message message-success">Report verified. The contractor has been notified.</p>
+    <p class="message message-warning">You have 3 days left to dispute this record.</p>
+    <p class="message message-error">This report has already been decided.</p>
+    <p class="empty">No reports are waiting for review.</p>
+  </section>
+
+  <section class="page-section">
+    <h2>Text</h2>
+    <h1>Page title, 44px</h1>
+    <h2>Section heading, 30px</h2>
+    <h3>Card heading, 20px</h3>
+    <p>Body text is 16px with a line height of 1.65. <a href="#content">Links are underlined.</a></p>
+  </section>
+</div>
+</body>
+</html>

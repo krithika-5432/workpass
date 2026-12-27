@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Dispute', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/disputes}">Disputes</a> <span th:text="${report.summary()}"></span></nav>
+  <p><span th:class="${dispute.status.style()}" th:text="${dispute.status.label()}"></span><span th:if="${dispute.decidedBy != null}" th:text="|, officer ${dispute.decidedBy.name}|"></span></p>
+  <p class="message" th:if="${dispute.status.decided}" th:text="|Decision on ${@indianFormat.date(dispute.decidedAt.toLocalDate())}: ${dispute.decisionReason}|"></p>
+  <p class="message message-warning" th:if="${verifiedByMe}">You verified this record, so another officer must decide this dispute.</p>
+
+  <p class="message" th:unless="${dispute.status.decided}">This record does not lower the contractor's score while the dispute is open. It counts again only if the dispute is rejected.</p>
+
+  <h2>The record</h2>
+  <dl th:replace="~{fragments/parts :: record(${report}, ${fixedDefects})}"></dl>
+  <p class="secondary" th:text="|Verified by ${report.verifiedBy?.name} on ${@indianFormat.date(report.verifiedAt.toLocalDate())}.|"></p>
+  <h3>Engineer's evidence</h3>
+  <p class="empty" th:if="${evidence.isEmpty()}">No files are attached.</p>
+  <ul th:replace="~{fragments/parts :: files(${evidence})}"></ul>
+
+  <section class="page-section">
+    <h2>What both sides said</h2>
+    <ol class="messages">
+      <li th:each="m : ${messages}">
+        <p class="secondary" th:text="|${m.author.name} (${#strings.toLowerCase(m.author.role.label())}), ${@indianFormat.dateTime(m.createdAt)}|"></p>
+        <p class="typed" th:text="${m.body}"></p>
+        <ul th:replace="~{fragments/parts :: files(${files.get(m.id)})}"></ul></li>
+    </ol>
+    <form class="form-page" method="post" enctype="multipart/form-data" th:if="${canAnswer}" th:action="@{/disputes/{id}/answer(id=${dispute.id})}">
+      <div><label class="form-label" for="answer">Add information</label>
+        <textarea class="form-control" id="answer" name="body" rows="3" maxlength="2000" required></textarea></div>
+      <div><label class="form-label" for="files">Evidence (optional)</label>
+        <input class="form-control" type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.pdf"></div>
+      <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+  </section>
+
+  <form class="block" method="post" th:if="${canStart}" th:action="@{/disputes/{id}/start(id=${dispute.id})}">
+    <button type="submit" class="btn btn-primary">Start review</button>
+  </form>
+
+  <th:block th:if="${canDecide}">
+    <section class="page-section">
+      <h2>Ask for information</h2>
+      <form class="form-page" method="post" th:action="@{/disputes/{id}/ask(id=${dispute.id})}">
+        <div><label class="form-label" for="question">Question to both sides</label>
+          <textarea class="form-control" id="question" name="body" rows="3" maxlength="2000" required></textarea></div>
+        <button type="submit" class="btn btn-outline-primary">Ask for information</button>
+      </form>
+    </section>
+    <section class="page-section">
+      <h2>Accept dispute</h2>
+      <p>Correct the values below, or withdraw the whole record. The first version stays in the history.</p>
+      <form class="form-page" method="post" th:action="@{/disputes/{id}/accept(id=${dispute.id})}" th:with="type=${report.type.name()}">
+        <div class="form-grid">
+          <div><label class="form-label" for="eventDate">Date</label><input class="form-control" type="date" id="eventDate" name="eventDate" th:value="${report.eventDate}"></div>
+          <div th:if="${report.cause != null}"><label class="form-label" for="cause">Cause</label>
+            <select class="form-select" id="cause" name="cause"><option th:each="c : ${causes}" th:value="${c.name()}" th:text="${c.label()}" th:selected="${report.cause == c}"></option></select></div>
+          <div th:if="${type == 'DELAY' or type == 'EXTENSION'}"><label class="form-label" for="days">Days</label>
+            <input class="form-control" id="days" name="days" inputmode="numeric" th:value="${type == 'DELAY' ? report.delayDays : report.extraDays}"></div>
+          <div th:if="${type == 'PENALTY'}"><label class="form-label" for="amount">Amount, in Rs</label>
+            <input class="form-control" id="amount" name="amount" inputmode="decimal" th:value="${report.penaltyAmount}"></div>
+          <th:block th:each="d, i : ${report.defects}">
+            <div><label class="form-label" th:for="|cause${i.index}|" th:text="|Cause of defect ${i.count}: ${d.category.label()}|"></label>
+              <select class="form-select" name="defectCauses" th:id="|cause${i.index}|"><option th:each="c : ${causes}" th:value="${c.name()}" th:text="${c.label()}" th:selected="${d.cause == c}"></option></select></div>
+            <div><label class="form-label" th:for="|severity${i.index}|" th:text="|Severity of defect ${i.count}|"></label>
+              <select class="form-select" name="defectSeverities" th:id="|severity${i.index}|"><option th:each="s : ${severities}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${d.severity == s}"></option></select></div>
+          </th:block>
+        </div>
+        <div class="check"><input type="checkbox" id="remove" name="remove" value="true"><label for="remove">Withdraw the whole record</label></div>
+        <div><label class="form-label" for="acceptReason">Reason</label>
+          <textarea class="form-control" id="acceptReason" name="reason" rows="3" maxlength="2000" required></textarea></div>
+        <button type="submit" class="btn btn-primary" data-confirm="Accept this dispute and correct the record?">Accept dispute</button>
+      </form>
+    </section>
+    <section class="page-section">
+      <h2>Reject dispute</h2>
+      <form class="form-page" method="post" th:action="@{/disputes/{id}/reject(id=${dispute.id})}">
+        <div><label class="form-label" for="rejectReason">Reason</label>
+          <textarea class="form-control" id="rejectReason" name="reason" rows="3" maxlength="2000" required></textarea></div>
+        <button type="submit" class="btn btn-danger" data-confirm="Reject this dispute? The record will stay as it is and count in the score again.">Reject dispute</button>
+      </form>
+    </section>
+  </th:block>
+</div>
+</body>
+</html>

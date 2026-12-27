@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('This request did not work', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="reading">
+    <p>Something in the address or the form was not correct. Go back and check it.</p>
+    <p><a th:href="@{${me == null ? '/' : '/dashboard'}}" th:text="${me == null ? 'Back to the home page' : 'Back to the dashboard'}">Back</a></p>
+  </div>
+</div>
+</body>
+</html>

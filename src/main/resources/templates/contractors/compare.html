@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Compare contractors', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/contractors/compare}">
+    <div class="wide" th:each="i : ${#numbers.sequence(0, 3)}">
+      <label class="form-label" th:for="|c${i}|" th:text="|Contractor ${i + 1}${i > 1 ? ' (optional)' : ''}|"></label>
+      <select class="form-select" name="ids" th:id="|c${i}|">
+        <option value="">Choose</option>
+        <option th:each="c : ${contractors}" th:value="${c.id}" th:text="${c.name}" th:selected="${chosen.size() > i and chosen[i] == c.id}"></option>
+      </select></div>
+    <button type="submit" class="btn btn-primary">Compare</button>
+  </form>
+  <p class="empty" th:if="${columns.isEmpty()}">Choose two to four different contractors.</p>
+  <th:block th:unless="${columns.isEmpty()}">
+    <div class="table-scroll full-height" tabindex="0" role="region" aria-label="Comparison">
+      <table class="table">
+        <thead><tr><th scope="col">Measure</th>
+          <th scope="col" class="number" th:each="c : ${columns}"><a th:href="@{/contractors/{id}(id=${c.contractor().id})}" th:text="${c.contractor().name}"></a></th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Class</th><td class="number" th:each="c : ${columns}" th:text="${c.contractor().contractorClass}"></td></tr>
+          <tr><th scope="row">Score</th><td class="number" th:each="c : ${columns}" th:text="${c.result().score() == null ? 'None' : @indianFormat.number(c.result().score())}"></td></tr>
+          <tr><th scope="row">Grade</th><td class="number" th:each="c : ${columns}" th:text="${c.result().grade()?.label() ?: 'Not enough data'}"></td></tr>
+          <tr th:each="name, i : ${ {'Time', 'Quality', 'Completion', 'Extensions', 'Penalties'} }">
+            <th scope="row" th:text="|${name}, out of 100|"></th>
+            <td class="number" th:each="c : ${columns}" th:text="${c.result().parts().isEmpty() ? 'None' : @indianFormat.number(c.result().parts()[i.index].value())}"></td></tr>
+          <tr><th scope="row">Works</th><td class="number" th:each="c : ${columns}" th:text="${c.works()}"></td></tr>
+          <tr><th scope="row">Total value</th><td class="number" th:each="c : ${columns}" th:text="${c.value()}"></td></tr>
+          <tr><th scope="row">Days of delay it caused</th><td class="number" th:each="c : ${columns}" th:text="${c.delayDays()}"></td></tr>
+          <tr><th scope="row">Defects it caused</th><td class="number" th:each="c : ${columns}" th:text="${c.defects()}"></td></tr>
+          <tr><th scope="row">Flags</th><td class="number" th:each="c : ${columns}" th:text="${c.result().flags().sentences().size()}"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="field-help">This table shows records side by side. It does not recommend a contractor.</p>
+    <button type="button" class="btn btn-outline-primary no-print" data-print>Print</button>
+  </th:block>
+</div>
+</body>
+</html>

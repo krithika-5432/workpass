@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!-- The frame around every signed-in page: menu, title on a picture, content. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head th:replace="~{fragments/parts :: head(${title})}"></head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container-page site-header-row">
+      <a th:replace="~{fragments/parts :: logo('/dashboard')}">WORKPASS</a>
+      <button type="button" class="btn btn-outline-primary menu-button" data-bs-toggle="collapse"
+              data-bs-target="#site-menu" aria-controls="site-menu" aria-expanded="false">Menu</button>
+      <nav id="site-menu" class="site-menu collapse" aria-label="Main">
+        <th:block th:each="link : ${menu}">
+          <a th:if="${link.inside().isEmpty()}" th:href="@{${link.href()}}" th:text="${link.label()}"
+             th:attr="aria-current=${link.isCurrent(path) ? 'page' : null}">Works</a>
+          <div class="dropdown" th:unless="${link.inside().isEmpty()}">
+            <button type="button" class="menu-group" th:classappend="${link.isCurrent(path)} ? 'is-current'"
+                    data-bs-toggle="dropdown" aria-expanded="false" th:text="${link.label()}">Manage</button>
+            <ul class="dropdown-menu">
+              <li th:each="item : ${link.inside()}"><a class="dropdown-item" th:href="@{${item.href()}}"
+                  th:attr="aria-current=${item.isCurrent(path) ? 'page' : null}"><svg th:replace="~{fragments/parts :: icon(${item.icon()})}"></svg><span th:text="${item.label()}">Users</span></a></li>
+            </ul>
+          </div>
+        </th:block>
+        <div class="menu-end">
+          <a th:href="@{/notifications}"><svg th:replace="~{fragments/parts :: icon('bell')}"></svg><span class="visually-hidden">Notifications</span>
+            <span class="count" th:if="${unread > 0}" th:text="${unread}">3</span><span class="visually-hidden" th:if="${unread > 0}">new</span></a>
+          <a th:href="@{/profile}"><svg th:replace="~{fragments/parts :: icon('user')}"></svg><span th:text="${me.name()}">User name</span></a>
+          <form th:action="@{/logout}" method="post">
+            <button type="submit" class="btn btn-outline-blue">Sign out</button>
+          </form>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <div class="banner" th:classappend="${path == '/contractors' or #strings.startsWith(path, '/contractors/')} ? 'banner-bridge'
+       : (${#strings.startsWith(path, '/works') or #strings.startsWith(path, '/reports')} ? 'banner-road')">
+    <div class="container-page"><h1 th:text="${title}">Page title</h1></div>
+  </div>
+
+  <main id="content" class="container-page">
+    <p class="message message-success" role="status" th:if="${success}" th:text="${success}"></p>
+    <p class="message message-error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <th:block th:replace="${content}"></th:block>
+  </main>
+
+  <footer th:replace="~{fragments/parts :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Works', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/works}">
+    <input type="hidden" name="contractorId" th:if="${filter.contractorId() != null}" th:value="${filter.contractorId()}">
+    <div class="wide"><label class="form-label" for="q">Title or contractor</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${filter.q()}"></div>
+    <div><label class="form-label" for="blockId">Block</label>
+      <select class="form-select" id="blockId" name="blockId">
+        <option value="">All blocks</option>
+        <option th:each="b : ${blocks}" th:value="${b.id}" th:text="${b.name}" th:selected="${filter.blockId() == b.id}"></option>
+      </select></div>
+    <div><label class="form-label" for="status">Status</label>
+      <select class="form-select" id="status" name="status">
+        <option value="">All statuses</option>
+        <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${filter.status() == s}"></option>
+      </select></div>
+    <div><label class="form-label" for="due">Due</label>
+      <select class="form-select" id="due" name="due">
+        <option value="">Any date</option>
+        <option value="overdue" th:selected="${filter.due() == 'overdue'}">Overdue</option>
+        <option value="soon" th:selected="${filter.due() == 'soon'}">In the next 30 days</option>
+      </select></div>
+    <div class="check"><input type="checkbox" id="active" name="active" value="true" th:checked="${filter.active()}">
+      <label for="active">Not finished</label></div>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <a class="btn btn-primary" th:if="${me.role().name() == 'ADMIN'}" th:href="@{/works/new}">Add work</a>
+  </form>
+  <p class="empty" th:if="${works.isEmpty()}">No works match this search.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Works" th:unless="${works.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Work</th><th scope="col">Contractor</th><th scope="col">Block</th><th scope="col" class="number">Value</th><th scope="col">Due date</th><th scope="col" class="number">Progress</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr th:each="work : ${works}">
+          <th scope="row"><a th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a></th>
+          <td th:text="${work.contractor.name}"></td>
+          <td th:text="${work.block.name}"></td>
+          <td class="number" th:text="${@indianFormat.money(work.contractValue)}"></td>
+          <td class="text-nowrap" th:text="${@indianFormat.date(work.currentDueDate)}"></td>
+          <td class="number" th:text="|${work.progressPercent}%|"></td>
+          <td class="text-nowrap"><span th:class="${work.status.style()}" th:text="${work.status.label()}"></span>
+            <span class="status-warning" th:if="${work.overdue}">, overdue</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <th:block th:replace="~{fragments/parts :: pager(${works})}"></th:block>
+</div>
+</body>
+</html>

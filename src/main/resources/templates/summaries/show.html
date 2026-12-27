@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Reports', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="tabs" aria-label="Reports"><a th:each="n : ${names}" th:href="@{/summaries/{name}(name=${n.key})}" th:text="${n.value}" th:attr="aria-current=${n.key == table.key() ? 'page' : null}"></a></nav>
+  <form class="filters" method="get" th:action="@{/summaries/{name}(name=${table.key()})}">
+    <div><label class="form-label" for="from">From</label><input class="form-control" type="date" id="from" name="from" th:value="${filter.from()}"></div>
+    <div><label class="form-label" for="to">To</label><input class="form-control" type="date" id="to" name="to" th:value="${filter.to()}"></div>
+    <div><label class="form-label" for="blockId">Block</label>
+      <select class="form-select" id="blockId" name="blockId"><option value="">All blocks</option>
+        <option th:each="b : ${blocks}" th:value="${b.id}" th:text="${b.name}" th:selected="${filter.blockId() == b.id}"></option></select></div>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+  </form>
+  <h2 th:text="${table.title()}"></h2>
+  <p th:text="${table.about()}"></p>
+  <p class="empty" th:if="${table.rows().isEmpty()}">There is nothing to show for this period and block.</p>
+  <div class="table-scroll" tabindex="0" role="region" th:aria-label="${table.title()}" th:unless="${table.rows().isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col" th:each="h, i : ${table.headers()}" th:text="${h}" th:classappend="${table.numberColumns().contains(i.index)} ? 'number'"></th></tr></thead>
+      <tbody><tr th:each="row : ${table.rows()}"><td th:each="cell, i : ${row}" th:text="${cell}" th:classappend="${table.numberColumns().contains(i.index)} ? 'number'"></td></tr></tbody>
+    </table>
+  </div>
+  <div class="button-row block no-print">
+    <button type="button" class="btn btn-outline-primary" data-print>Print</button>
+    <a class="btn btn-outline-primary" th:href="@{/summaries/{name}/csv(name=${table.key()}, from=${filter.from()}, to=${filter.to()}, blockId=${filter.blockId()})}">Export CSV</a>
+  </div>
+</div>
+</body>
+</html>

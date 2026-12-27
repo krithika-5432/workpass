@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Contractor passport', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here" th:if="${me.role().name() != 'CONTRACTOR'}">
+    <a th:href="@{/contractors}">Contractors</a> <span th:text="${contractor.name}"></span></nav>
+
+  <div class="register passport">
+    <div class="register-head">
+      <div>
+        <h2 th:text="${contractor.name}">Contractor</h2>
+        <p lang="ta" th:if="${!#strings.isEmpty(contractor.nameTamil)}" th:text="${contractor.nameTamil}"></p>
+        <p class="secondary" th:text="|${contractor.contractorClass}, registration ${contractor.registrationNumber}|"></p>
+        <p class="secondary" th:text="|Works used in the score: ${snapshot.worksUsed}. Last changed on ${@indianFormat.date(snapshot.calculatedAt.toLocalDate())}.|"></p>
+      </div>
+      <div class="passport-id">
+        <p class="register-score" th:if="${snapshot.score != null}">
+          <strong th:text="${@indianFormat.number(snapshot.score)}">83</strong>
+          <span th:class="${snapshot.grade.style()}" th:text="${snapshot.grade.label()}">Good</span></p>
+        <p class="register-score" th:if="${snapshot.score == null}">Not enough data</p>
+        <a class="qr" th:href="@{/contractors/{id}/card(id=${contractor.id})}">
+          <img th:src="@{/contractors/{id}/qr.svg(id=${contractor.id})}" width="128" height="128" alt="QR code that opens this passport">
+          Print QR card</a>
+      </div>
+    </div>
+    <div class="passport-body">
+      <div>
+        <th:block th:if="${!result.parts().isEmpty()}">
+          <th:block th:replace="~{fragments/parts :: score-parts(${result.parts()}, ${snapshot.score}, ${result.lostToAbandonedLimit()})}"></th:block>
+        </th:block>
+        <p class="empty" th:if="${result.parts().isEmpty()}">No finished work can be scored yet.</p>
+      </div>
+      <div>
+        <h3>Flags</h3>
+        <p th:if="${result.flags().sentences().isEmpty()}">None</p>
+        <ul class="plain-list" th:unless="${result.flags().sentences().isEmpty()}">
+          <li th:each="sentence : ${result.flags().sentences()}" th:text="${sentence}"></li>
+        </ul>
+        <h3>Good performance</h3>
+        <p th:if="${result.strengths().isEmpty()}">Nothing to show yet.</p>
+        <ul class="plain-list" th:unless="${result.strengths().isEmpty()}">
+          <li th:each="sentence : ${result.strengths()}" th:text="${sentence}"></li>
+        </ul>
+<th:block th:replace="~{fragments/parts :: held(${underDispute})}"></th:block>
+      </div>
+    </div>
+  </div>
+
+  <div class="button-row no-print block">
+    <a class="btn btn-primary" th:href="@{/contractors/{id}/score(id=${contractor.id})}">Why this score</a>
+    <a class="btn btn-outline-primary" href="#evidence">View evidence</a>
+    <a class="btn btn-outline-primary" th:if="${me.role().name() == 'CONTRACTOR' and !disputable.isEmpty()}" href="#timeline">Raise dispute</a>
+    <a class="btn btn-outline-primary" th:if="${me.role().name() == 'ADMIN'}" th:href="@{/contractors/{id}/edit(id=${contractor.id})}">Edit contractor</a>
+    <button type="button" class="btn btn-outline-primary" data-print><svg th:replace="~{fragments/parts :: icon('printer')}"></svg>Print</button>
+  </div>
+
+  <section class="page-section" th:if="${!alerts.isEmpty()}">
+    <div class="heading-row"><h2>Risk alerts</h2><a class="no-print" th:href="@{/alerts(contractorId=${contractor.id})}">Open and review</a></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Risk alerts">
+      <table class="table">
+        <thead><tr><th scope="col">Pattern</th><th scope="col">What was found</th><th scope="col">Review</th></tr></thead>
+        <tbody><tr th:each="a : ${alerts}">
+          <th scope="row"><span th:text="${a.alert().kind().label()}"></span><br><span th:class="${a.alert().kind().style()}" th:text="${a.alert().kind().level()}"></span></th>
+          <td th:text="${a.alert().sentence()}"></td>
+          <td th:text="${a.review() == null ? 'Not reviewed' : 'Reviewed by ' + a.review().reviewedBy.name}"></td></tr></tbody>
+      </table>
+    </div>
+    <p class="field-help">An alert asks an official to look. It does not change the score.</p>
+  </section>
+
+  <section class="page-section">
+    <h2>Score history</h2>
+    <p class="empty" th:if="${history.size() < 2}">The history appears after the score has changed at least once.</p>
+    <th:block th:if="${history.size() >= 2}">
+      <div class="chart-box"><div class="chart">
+        <canvas data-chart="line" data-name="Score" role="img" aria-label="Line chart of the score over time. The table below has the same numbers."
+                th:attr="data-labels=${chartLabels}, data-values=${chartValues}"></canvas>
+      </div></div>
+      <details class="chart-table">
+        <summary>Show as a table</summary>
+        <table class="table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Grade</th><th scope="col" class="number">Score</th></tr></thead>
+          <tbody><tr th:each="old : ${history}">
+            <td th:text="${@indianFormat.date(old.calculatedAt.toLocalDate())}"></td>
+            <td th:text="${old.grade.label()}"></td><td class="number" th:text="${@indianFormat.number(old.score)}"></td></tr></tbody>
+        </table>
+      </details>
+      <script th:src="@{/vendor/chartjs/chart.umd.min.js}" defer></script>
+      <script th:src="@{/js/charts.js}" defer></script>
+    </th:block>
+  </section>
+
+  <section class="page-section">
+    <h2>Works</h2>
+    <p class="empty" th:if="${works.isEmpty()}">This contractor has no works yet.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Works" th:unless="${works.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Work</th><th scope="col">Block</th><th scope="col" class="number">Value</th><th scope="col">Finished</th><th scope="col">Status</th><th scope="col" class="number">Score</th></tr></thead>
+        <tbody>
+          <tr th:each="work : ${works}" th:with="scored=${result.ofWork(work.id)}">
+            <th scope="row"><a th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a></th>
+            <td th:text="${work.block.name}"></td>
+            <td class="number" th:text="${@indianFormat.money(work.contractValue)}"></td>
+            <td class="text-nowrap" th:text="${work.finishedOn == null ? 'Not yet' : @indianFormat.date(work.finishedOn)}"></td>
+            <td class="text-nowrap"><span th:class="${work.status.style()}" th:text="${work.status.label()}"></span></td>
+            <td class="number" th:text="${scored == null ? 'Not counted' : @indianFormat.number(scored.score())}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section" id="timeline">
+    <h2>Verified records</h2>
+    <p class="empty" th:if="${timeline.isEmpty()}">No records have been verified yet.</p>
+    <ol class="timeline">
+      <li th:each="report : ${timeline}" th:with="dispute=${disputes.get(report.id)}">
+        <p class="secondary" th:text="|${@indianFormat.date(report.eventDate)}, ${report.type.label()}|"></p>
+        <p><a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.summary()}"></a></p>
+        <p th:text="${report.work.title}"></p>
+        <p class="secondary" th:text="|Reported by ${report.createdBy.name}. Verified by ${report.verifiedBy.name} on ${@indianFormat.date(report.verifiedAt.toLocalDate())}.|"></p>
+        <p class="secondary" th:if="${report.cause != null}" th:text="|Cause: ${report.cause.label()}|"></p>
+        <p th:if="${report.withdrawnAt != null}" class="status-neutral">Withdrawn after a dispute. It does not count.</p>
+        <p th:if="${dispute != null}">
+          <a th:class="${dispute.status.style()}" th:href="@{/disputes/{id}(id=${dispute.id})}" th:if="${me.role().name() == 'CONTRACTOR' or me.role().name() == 'REVIEWING_OFFICER'}"
+             th:text="${dispute.status.decided ? 'Dispute ' + #strings.toLowerCase(dispute.status.label()) : 'Under dispute'}"></a>
+          <span th:class="${dispute.status.style()}" th:unless="${me.role().name() == 'CONTRACTOR' or me.role().name() == 'REVIEWING_OFFICER'}"
+             th:text="${dispute.status.decided ? 'Dispute ' + #strings.toLowerCase(dispute.status.label()) : 'Under dispute'}"></span></p>
+        <p th:if="${disputable.contains(report.id)}"><a th:href="@{/reports/{id}/dispute(id=${report.id})}">Raise dispute</a></p>
+      </li>
+    </ol>
+    <th:block th:replace="~{fragments/parts :: pager(${timeline})}"></th:block>
+  </section>
+
+  <section class="page-section" id="evidence">
+    <h2>Evidence</h2>
+    <p class="empty" th:if="${evidence.isEmpty()}">No files are attached to verified records.</p>
+    <ul th:replace="~{fragments/parts :: files(${evidence})}"></ul>
+  </section>
+</div>
+</body>
+</html>

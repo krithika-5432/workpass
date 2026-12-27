@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Page not found', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="reading">
+    <p>The address is wrong, or the record is not one you can see.</p>
+    <p><a th:href="@{${me == null ? '/' : '/dashboard'}}" th:text="${me == null ? 'Back to the home page' : 'Back to the dashboard'}">Back</a></p>
+  </div>
+</div>
+</body>
+</html>

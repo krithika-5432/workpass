@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(${work.title}, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works}">Works</a> <span th:text="${work.title}"></span></nav>
+
+  <div class="button-row no-print" th:if="${canUpdateProgress or !allowedTypes.isEmpty() or me.role().name() == 'ADMIN'}"
+       th:with="labels=${ {INSPECTION: 'Add inspection', DELAY: 'Report delay', EXTENSION: 'Request extension', PENALTY: 'Add penalty', COMPLETION: 'Request completion', ABANDONMENT: 'Report abandonment'} }">
+    <a class="btn btn-primary" th:if="${canUpdateProgress}" th:href="@{/works/{id}/progress/new(id=${work.id})}">Update progress</a>
+    <a th:each="type : ${allowedTypes}" class="btn" th:classappend="${type.name() == 'ABANDONMENT' ? 'btn-danger' : 'btn-outline-primary'}"
+       th:href="@{/works/{id}/reports/new(id=${work.id}, type=${type.name()})}" th:text="${labels[type.name()]}"></a>
+    <a class="btn btn-outline-primary" th:if="${me.role().name() == 'ADMIN'}" th:href="@{/works/{id}/edit(id=${work.id})}">Edit work</a>
+  </div>
+
+  <dl class="facts block">
+    <div><dt>Status</dt><dd><span th:class="${work.status.style()}" th:text="${work.status.label()}"></span><span class="status-warning" th:if="${work.overdue}">, overdue</span></dd></div>
+    <div><dt>Contractor</dt><dd>
+      <a th:if="${me.role().name() != 'FIELD_ENGINEER'}" th:href="@{/contractors/{id}(id=${work.contractor.id})}" th:text="${work.contractor.name}"></a>
+      <span th:if="${me.role().name() == 'FIELD_ENGINEER'}" th:text="${work.contractor.name}"></span></dd></div>
+    <div><dt>Due date</dt><dd th:text="${@indianFormat.date(work.currentDueDate)}"></dd></div>
+    <div><dt>Progress</dt><dd><progress max="100" th:value="${work.progressPercent}" aria-hidden="true"></progress> <span th:text="|${work.progressPercent}%|"></span></dd></div>
+  </dl>
+
+  <nav class="tabs" aria-label="Work details">
+    <a th:each="t : ${tabs}" th:href="@{/works/{id}(id=${work.id}, tab=${t.key()})}" th:text="${t.label()}"
+       th:attr="aria-current=${t.key() == tab.key() ? 'page' : null}"></a>
+  </nav>
+
+  <th:block th:if="${tab.key() == 'overview'}">
+    <dl class="facts">
+      <div><dt>Block</dt><dd th:text="${work.block.name}"></dd></div>
+      <div><dt>Contract value</dt><dd th:text="${@indianFormat.money(work.contractValue)}"></dd></div>
+      <div><dt>Field engineer</dt><dd th:text="${work.engineer.name}"></dd></div>
+      <div><dt>Reviewing officer</dt><dd th:text="${work.block.reviewingOfficer?.name ?: 'Not set'}"></dd></div>
+      <div><dt>Start date</dt><dd th:text="${@indianFormat.date(work.startDate)}"></dd></div>
+      <div><dt>First due date</dt><dd th:text="${@indianFormat.date(work.originalDueDate)}"></dd></div>
+      <div th:if="${work.finishedOn != null}"><dt>Finished on</dt><dd th:text="${@indianFormat.date(work.finishedOn)}"></dd></div>
+    </dl>
+  </th:block>
+
+  <th:block th:if="${tab.key() == 'progress'}">
+    <p class="empty" th:if="${updates.isEmpty()}">Progress has not been updated yet.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Progress" th:unless="${updates.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Time</th><th scope="col" class="number">Progress</th><th scope="col">Note</th><th scope="col">Engineer</th></tr></thead>
+        <tbody><tr th:each="u : ${updates}">
+          <td class="text-nowrap" th:text="${@indianFormat.dateTime(u.createdAt)}"></td><td class="number" th:text="|${u.percent}%|"></td>
+          <td th:text="${u.note}"></td><td th:text="${u.createdBy.name}"></td></tr></tbody>
+      </table>
+    </div>
+  </th:block>
+
+  <th:block th:if="${tab.key() == 'documents'}">
+    <p class="empty" th:if="${documents.isEmpty()}">No files have been added to this work.</p>
+    <ul th:replace="~{fragments/parts :: files(${documents})}"></ul>
+  </th:block>
+
+  <th:block th:if="${tab.type() != null or tab.key() == 'history'}">
+    <p class="empty" th:if="${reports.isEmpty()}">There are no records here yet.</p>
+    <div class="table-scroll" tabindex="0" role="region" th:aria-label="${tab.label()}" th:unless="${reports.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Record</th><th scope="col">Cause</th><th scope="col">Status</th></tr></thead>
+        <tbody>
+          <tr th:each="report : ${reports}" th:with="dispute=${disputes.get(report.id)}">
+            <td class="text-nowrap" th:text="${@indianFormat.date(report.eventDate)}"></td>
+            <td th:text="${report.type.label()}"></td>
+            <th scope="row"><a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.summary()}"></a></th>
+            <td th:text="${report.cause?.label() ?: ''}"></td>
+            <td><span th:class="${report.status.style()}" th:text="${report.status.label()}"></span>
+              <span class="status-warning" th:if="${dispute != null and !dispute.status.decided}">, under dispute</span>
+              <span th:if="${report.withdrawnAt != null}">, withdrawn</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</div>
+</body>
+</html>

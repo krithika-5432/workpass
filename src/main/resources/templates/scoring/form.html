@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(|Scoring rules, version ${version.versionNumber}|, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/admin/scoring}">Scoring rules</a> <span th:text="|Version ${version.versionNumber} (${#strings.toLowerCase(version.status.label())})|"></span></nav>
+  <form class="form-page" method="post" novalidate th:object="${rules}" th:action="@{/admin/scoring/{id}(id=${version.id})}">
+    <p class="message message-error" role="alert" th:if="${#fields.hasErrors('weightsTotal')}" th:text="${#fields.errors('weightsTotal')[0]}"></p>
+    <p class="message message-error" role="alert" th:if="${#fields.hasErrors('limitsInOrder')}" th:text="${#fields.errors('limitsInOrder')[0]}"></p>
+    <section th:each="group : ${groups}">
+      <h2 th:text="${group.title()}"></h2>
+      <div class="form-grid">
+        <div th:each="f : ${group.fields()}">
+          <label class="form-label" th:for="${f.name()}" th:text="${f.label()}"></label>
+          <input class="form-control" inputmode="decimal" th:id="${f.name()}" th:name="${f.name()}" th:value="*{__${f.name()}__}" th:readonly="${!editable}"
+                 th:classappend="${#fields.hasErrors(f.name())} ? 'is-invalid'">
+          <p class="field-error" th:if="${#fields.hasErrors(f.name())}" th:text="${#fields.errors(f.name())[0]}"></p>
+        </div>
+      </div>
+    </section>
+    <div class="button-row" th:if="${editable}">
+      <button type="submit" class="btn btn-primary">Save draft</button>
+      <a class="btn btn-outline-primary" th:href="@{/admin/scoring/{id}/preview(id=${version.id})}">Preview effect</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>

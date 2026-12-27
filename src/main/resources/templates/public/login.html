@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Sign in', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="sign-in-page"><div class="container-page"><div class="sign-in">
+    <h1>Sign in</h1>
+    <p class="message message-error" role="alert" th:if="${param.error}">Email or password is incorrect</p>
+    <p class="message" role="status" th:if="${param.signedout}">You have signed out.</p>
+    <p class="message message-warning" role="status" th:if="${param.ended}">Your account was changed, so you were signed out. Sign in again.</p>
+    <p class="message message-success" role="status" th:if="${param.changed}">Your password was changed. Sign in with the new password.</p>
+
+    <form th:action="@{/login}" method="post">
+      <div>
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div>
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" class="link-button field-help" data-show-password="password">Show password</button>
+      </div>
+      <button type="submit" class="btn btn-primary">Sign in</button>
+    </form>
+    <p class="field-help">Forgot your password? Ask an admin to reset it. After 5 wrong passwords,
+      sign-in is blocked for 15 minutes.</p>
+  </div></div></div>
+</div>
+</body>
+</html>

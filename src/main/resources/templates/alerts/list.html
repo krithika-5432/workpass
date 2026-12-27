@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Risk alerts', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="reading">WORKPASS looks for patterns in verified records. An alert is a reason to look, not a decision. It never
+    changes a score, and records under dispute are left out.</p>
+  <form class="filters" method="get" th:action="@{/alerts}">
+    <div class="wide"><label class="form-label" for="kind">Pattern</label>
+      <select class="form-select" id="kind" name="kind"><option value="">All patterns</option>
+        <option th:each="k : ${kinds}" th:value="${k.name()}" th:text="${k.label()}" th:selected="${kind == k}"></option></select></div>
+    <div class="wide"><label class="form-label" for="contractorId">Contractor</label>
+      <select class="form-select" id="contractorId" name="contractorId"><option value="">All contractors</option>
+        <option th:each="c : ${contractors}" th:value="${c.id}" th:text="${c.name}" th:selected="${contractorId == c.id}"></option></select></div>
+    <div><label class="form-label" for="state">Review</label>
+      <select class="form-select" id="state" name="state"><option value="">All</option>
+        <option value="open" th:selected="${state == 'open'}">Not reviewed</option>
+        <option value="reviewed" th:selected="${state == 'reviewed'}">Reviewed</option></select></div>
+    <button type="submit" class="btn btn-outline-primary">Filter</button>
+  </form>
+  <p class="empty" th:if="${alerts.isEmpty()}">No alerts match this filter.</p>
+  <ul class="alert-list" th:unless="${alerts.isEmpty()}">
+    <li th:each="a, i : ${alerts}"><svg th:replace="~{fragments/parts :: icon(${a.alert().kind().icon()})}"></svg>
+      <div>
+        <h3 th:text="${a.alert().kind().label()}">Repeated delays</h3>
+        <p><span th:class="${a.alert().kind().style()}" th:text="${a.alert().kind().level()}">Check now</span>,
+          <a th:href="@{/contractors/{id}(id=${a.contractor().id})}" th:text="${a.contractor().name}">Contractor</a></p>
+        <p th:text="${a.alert().sentence()}">Sentence</p>
+        <ul class="plain-list"><li th:each="s : ${a.alert().sources()}"><a th:href="@{${s.href()}}" th:text="${s.label()}">Record</a></li></ul>
+        <div class="review-note" th:if="${a.review() != null}">
+          <p class="secondary" th:text="|Reviewed by ${a.review().reviewedBy.name}, ${@indianFormat.dateTime(a.review().reviewedAt)}|"></p>
+          <p class="typed" th:text="${a.review().note}"></p></div>
+        <form method="post" th:action="@{/alerts/review}" th:if="${a.review() == null and me.role().name() != 'ADMIN'}">
+          <input type="hidden" name="contractorId" th:value="${a.contractor().id}"><input type="hidden" name="key" th:value="${a.alert().key()}">
+          <label class="form-label" th:for="|note${i.index}|">What did you find?</label>
+          <textarea class="form-control" th:id="|note${i.index}|" name="note" rows="2" maxlength="1000" required></textarea>
+          <button type="submit" class="btn btn-outline-primary">Save review</button>
+        </form>
+      </div></li>
+  </ul>
+</div>
+</body>
+</html>

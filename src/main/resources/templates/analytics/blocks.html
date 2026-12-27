@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Block analytics', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="reading">Verified records only. Records under dispute are left out. A low score or many days of delay point to an area that needs a closer look. This
+    does not say who is at fault.</p>
+  <div class="chart-pair">
+    <section class="chart-box"><h2>Average score of finished works</h2><div class="chart">
+      <canvas data-chart="bar" data-name="Average score" data-max="100" role="img" aria-label="Bar chart of the average work score in each block. The table below has the same numbers."
+              th:attr="data-labels=${scoreLabels}, data-values=${scoreValues}"></canvas></div></section>
+    <section class="chart-box"><h2>Days of delay, all causes</h2><div class="chart">
+      <canvas data-chart="bar" data-name="Days of delay" role="img" aria-label="Bar chart of the days of delay in each block. The table below has the same numbers."
+              th:attr="data-labels=${delayLabels}, data-values=${delayValues}"></canvas></div></section>
+  </div>
+  <section class="page-section">
+    <h2>Blocks side by side</h2>
+    <div class="table-scroll full-height" tabindex="0" role="region" aria-label="Blocks side by side">
+      <table class="table">
+        <thead><tr><th scope="col">Block</th><th scope="col" class="number">Works</th><th scope="col" class="number">Completed</th><th scope="col" class="number">On time</th><th scope="col" class="number">Overdue</th>
+          <th scope="col" class="number">Abandoned</th><th scope="col" class="number">Delay days</th><th scope="col" class="number">By contractor</th><th scope="col" class="number">Defects</th><th scope="col" class="number">Avg. score</th></tr></thead>
+        <tbody><tr th:each="b : ${blocks}">
+          <th scope="row"><a th:href="@{/works(blockId=${b.blockId()})}" th:text="${b.name()}">Melur</a></th>
+          <td class="number" th:text="${b.works()}"></td><td class="number" th:text="${b.completed()}"></td>
+          <td class="number" th:text="${b.onTimePercent() == null ? 'None' : b.onTimePercent() + '%'}"></td>
+          <td class="number" th:text="${b.overdue()}"></td><td class="number" th:text="${b.abandoned()}"></td>
+          <td class="number" th:text="${b.delayDays()}"></td><td class="number" th:text="${b.contractorDelayDays()}"></td>
+          <td class="number" th:text="${b.defects()}"></td>
+          <td class="number" th:text="${b.averageScore() == null ? 'None' : @indianFormat.number(b.averageScore())}"></td></tr></tbody>
+      </table>
+    </div>
+    <p class="field-help">"On time" means completed by the first due date.</p>
+  </section>
+  <section class="page-section">
+    <h2>Repeated problems</h2>
+    <p class="reading">Shown when two or more works in the same block have the same problem.</p>
+    <ul class="alert-list">
+      <li th:each="b : ${blocks}" th:unless="${b.problems().isEmpty()}"><svg th:replace="~{fragments/parts :: icon('map-pin')}"></svg>
+        <div><h3 th:text="${b.name()}">Melur</h3>
+          <ul class="plain-list"><li th:each="p : ${b.problems()}" th:text="${p}"></li></ul></div></li>
+    </ul>
+  </section>
+  <script th:src="@{/vendor/chartjs/chart.umd.min.js}" defer></script>
+  <script th:src="@{/js/charts.js}" defer></script>
+</div>
+</body>
+</html>

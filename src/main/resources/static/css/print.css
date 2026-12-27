@@ -1,0 +1,21 @@
+/* Loaded only when a page is printed. */
+
+body { background: #ffffff; display: block; font-size: 11pt; }
+
+.site-header,
+.crumbs,
+.filters,
+.pager,
+.no-print,
+.site-footer,
+.button-row,
+.skip-link { display: none; }
+
+.banner { background: none; padding: 0; }
+.banner h1 { color: #000000; font-size: 20pt; text-shadow: none; }
+
+.table-scroll { box-shadow: none; max-height: none; overflow: visible; }
+.table thead th { background: #ffffff; border-bottom: 2px solid #000000; color: #000000; position: static; }
+.table tr, .chart, .alert-list > li, .id-card { break-inside: avoid; }
+.register, .trail, .sum, .id-card { border: 1px solid #8a91a8; box-shadow: none; }
+.sum .result { background: none; color: #000000; }

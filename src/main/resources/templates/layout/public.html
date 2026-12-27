@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- The frame around every public page. A page passes in its title and its content. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, content)">
+<head th:replace="~{fragments/parts :: head(${title})}"></head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container-page site-header-row">
+      <a th:replace="~{fragments/parts :: logo('/')}">WORKPASS</a>
+      <button type="button" class="btn btn-outline-primary menu-button" data-bs-toggle="collapse"
+              data-bs-target="#site-menu" aria-controls="site-menu" aria-expanded="false">Menu</button>
+      <nav id="site-menu" class="site-menu collapse" aria-label="Main">
+        <a th:href="@{/}" th:attr="aria-current=${path == '/' ? 'page' : null}">Home</a>
+        <a th:href="@{/#how-it-works}">How it works</a>
+        <a th:href="@{/scoring-method}" th:attr="aria-current=${path == '/scoring-method' ? 'page' : null}">Scoring method</a>
+        <a th:href="@{/help}" th:attr="aria-current=${path == '/help' ? 'page' : null}">Help</a>
+        <div class="menu-end">
+          <a class="btn btn-outline-blue" th:if="${me == null}" th:href="@{/login}">Sign in</a>
+          <a class="btn btn-outline-blue" th:if="${me != null}" th:href="@{/dashboard}">Dashboard</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- The home and sign-in pages have their own large picture. -->
+  <th:block th:if="${path == '/' or path == '/login'}">
+    <main id="content"><th:block th:replace="${content}"></th:block></main>
+  </th:block>
+  <th:block th:unless="${path == '/' or path == '/login'}">
+    <div class="banner"><div class="container-page"><h1 th:text="${title}">Title</h1></div></div>
+    <main id="content" class="container-page"><th:block th:replace="${content}"></th:block></main>
+  </th:block>
+
+  <footer th:replace="~{fragments/parts :: footer}"></footer>
+</body>
+</html>

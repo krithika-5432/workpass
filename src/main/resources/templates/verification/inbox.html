@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Verification', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="empty" th:if="${report == null}">No reports are waiting for review.</p>
+  <div class="inbox" th:if="${report != null}">
+    <nav aria-label="Waiting reports">
+      <h2 th:text="|Waiting (${waiting.size()})|"></h2>
+      <p class="empty" th:if="${waiting.isEmpty()}">No reports are waiting for review.</p>
+      <ul class="inbox-list" th:unless="${waiting.isEmpty()}">
+        <li th:each="w : ${waiting}"><a th:href="@{/verification(id=${w.id})}" th:attr="aria-current=${w.id == report.id ? 'true' : null}">
+          <strong th:text="${w.type.label()}"></strong><span th:text="${w.work.title}"></span>
+          <span class="secondary" th:text="|${w.createdBy.name}, ${@indianFormat.date(w.eventDate)}|"></span></a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2 th:text="${report.summary()}"></h2>
+      <dl th:replace="~{fragments/parts :: record(${report}, ${fixedDefects})}"></dl>
+      <h3>Evidence</h3>
+      <p class="empty" th:if="${evidence.isEmpty()}">No files are attached.</p>
+      <ul th:replace="~{fragments/parts :: files(${evidence})}"></ul>
+
+      <p class="message" th:unless="${undecided}">This report has already been decided.</p>
+      <th:block th:if="${undecided}">
+        <form class="form-page" method="post" th:action="@{/verification/{id}/verify(id=${report.id})}">
+          <input type="hidden" name="version" th:value="${report.version}">
+          <div th:if="${lateDays > 0}">
+            <p class="message message-warning" th:text="|The work finished ${lateDays} days after its due date, and no verified delay report covers them.|"></p>
+            <label class="form-label" for="lateExplanation">Why is there no delay report?</label>
+            <textarea class="form-control" id="lateExplanation" name="lateExplanation" rows="2" maxlength="1000" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Verify report</button>
+        </form>
+        <form class="form-page block" method="post" th:action="@{/verification/{id}/return(id=${report.id})}">
+          <input type="hidden" name="version" th:value="${report.version}">
+          <div><label class="form-label" for="reason">Reason for returning</label>
+            <textarea class="form-control" id="reason" name="reason" rows="3" maxlength="1000" required></textarea></div>
+          <button type="submit" class="btn btn-outline-primary">Return report</button>
+        </form>
+      </th:block>
+    </div>
+  </div>
+</div>
+</body>
+</html>

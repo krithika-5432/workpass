@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Users', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/admin/users}">
+    <div class="wide"><label class="form-label" for="q">Name or email</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${param.q}"></div>
+    <div><label class="form-label" for="role">Role</label>
+      <select class="form-select" id="role" name="role">
+        <option value="">All roles</option>
+        <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label()}" th:selected="${#strings.equals(param.role, r.name())}"></option>
+      </select></div>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <a class="btn btn-primary" th:href="@{/admin/users/new}">Add user</a>
+  </form>
+  <p class="empty" th:if="${users.isEmpty()}">No users match this search.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Users" th:unless="${users.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Contractor</th><th scope="col">Account</th></tr></thead>
+      <tbody>
+        <tr th:each="user : ${users}">
+          <th scope="row"><a th:href="@{/admin/users/{id}/edit(id=${user.id})}" th:text="${user.name}"></a></th>
+          <td th:text="${user.email}"></td>
+          <td th:text="${user.role.label()}"></td>
+          <td th:text="${user.contractor?.name ?: ''}"></td>
+          <td><span th:class="${user.active ? 'status-success' : 'status-neutral'}" th:text="${user.active ? 'Active' : 'Deactivated'}"></span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <th:block th:replace="~{fragments/parts :: pager(${users})}"></th:block>
+</div>
+</body>
+</html>

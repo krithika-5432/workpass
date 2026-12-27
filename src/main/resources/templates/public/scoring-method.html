@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Scoring method', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="reading">Each finished work gets a score out of 100 from five parts. The contractor's score is the
+    average of those works, where large and recent works count for more.
+    These are the current rules, <span th:text="|version ${version}|">version 1</span>.</p>
+
+  <section class="page-section">
+    <h2>The five parts</h2>
+    <p class="reading">Every part starts at 100 and loses points only for what the contractor caused. No part goes below 0.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="The five parts">
+      <table class="table" th:with="n=${@indianFormat}">
+        <thead><tr><th scope="col">Part</th><th scope="col" class="number">Weight</th><th scope="col">How it is worked out</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Time</th><td class="number" th:text="|${n.number(rules.timeWeight())}%|"></td>
+            <td th:text="|100 minus ${n.number(rules.delayMultiplier())} x the contractor's delay as a percent of the planned days|"></td></tr>
+          <tr><th scope="row">Quality</th><td class="number" th:text="|${n.number(rules.qualityWeight())}%|"></td>
+            <td th:text="|100 minus ${n.number(rules.minorDeduction())} for each minor, ${n.number(rules.majorDeduction())} for each major and ${n.number(rules.criticalDeduction())} for each critical defect. ${n.number(rules.fixedRefund().movePointRight(2))}% of the points come back if the defect is fixed on time|"></td></tr>
+          <tr><th scope="row">Completion</th><td class="number" th:text="|${n.number(rules.completionWeight())}%|"></td>
+            <td>100 if the work was completed, 0 if the contractor abandoned it</td></tr>
+          <tr><th scope="row">Extensions</th><td class="number" th:text="|${n.number(rules.extensionWeight())}%|"></td>
+            <td th:text="|100 minus ${n.number(rules.extensionDeduction())} for each extension the contractor caused|"></td></tr>
+          <tr><th scope="row">Penalties</th><td class="number" th:text="|${n.number(rules.penaltyWeight())}%|"></td>
+            <td th:text="|100 minus ${n.number(rules.penaltyMultiplier())} x the penalties as a percent of the contract value|"></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="block reading" th:text="|A work abandoned through the contractor's fault can score at most ${@indianFormat.number(rules.abandonedWorkCap())}.|"></p>
+  </section>
+
+  <section class="page-section">
+    <h2>Worked example</h2>
+    <p class="reading">A road planned for 200 days, worth Rs 20,00,000, finished four months ago. The contractor caused
+      a delay of 30 days and one extension, left one major defect unfixed, and paid a penalty of Rs 20,000.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Worked example">
+      <table class="table" th:with="n=${@indianFormat}">
+        <thead><tr><th scope="col">Part</th><th scope="col">Points lost</th><th scope="col" class="number">Value</th><th scope="col" class="number">Weight</th><th scope="col" class="number">Points</th></tr></thead>
+        <tbody>
+          <tr th:each="part : ${example.parts()}">
+            <th scope="row" th:text="${part.name()}">Time</th>
+            <td>
+              <div th:each="line : ${part.lines()}" th:text="|${line.text()}: -${n.number(line.deduction())}|"></div>
+              <span th:if="${part.lines().isEmpty()}">None</span>
+            </td>
+            <td class="number" th:text="${n.number(part.value())}"></td>
+            <td class="number" th:text="|${n.number(part.weight())}%|"></td>
+            <td class="number" th:text="${n.number(part.points())}"></td>
+          </tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="4">Score of this work</th><td class="number" th:text="${n.number(example.score())}">83</td></tr></tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>How much each work counts</h2>
+    <p class="reading">The size number is multiplied by the age number. Age is counted from the day the work finished.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Size and age">
+      <table class="table" th:with="n=${@indianFormat}">
+        <thead><tr><th scope="col">Size of the work</th><th scope="col" class="number">Counts</th><th scope="col">Age of the work</th><th scope="col" class="number">Counts</th></tr></thead>
+        <tbody>
+          <tr><td th:text="|Below ${n.money(rules.mediumWorkFrom())}|"></td><td class="number" th:text="|x ${n.number(rules.smallWorkFactor())}|"></td>
+            <td th:text="|Under ${rules.recentUnderYears()} years|"></td><td class="number" th:text="|x ${n.number(rules.recentFactor())}|"></td></tr>
+          <tr><td th:text="|${n.money(rules.mediumWorkFrom())} to ${n.money(rules.largeWorkAbove())}|"></td><td class="number" th:text="|x ${n.number(rules.mediumWorkFactor())}|"></td>
+            <td th:text="|${rules.recentUnderYears()} to ${rules.oldAboveYears()} years|"></td><td class="number" th:text="|x ${n.number(rules.middleFactor())}|"></td></tr>
+          <tr><td th:text="|Above ${n.money(rules.largeWorkAbove())}|"></td><td class="number" th:text="|x ${n.number(rules.largeWorkFactor())}|"></td>
+            <td th:text="|Over ${rules.oldAboveYears()} years|"></td><td class="number" th:text="|x ${n.number(rules.oldFactor())}|"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <h2>Grades</h2>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Grades">
+      <table class="table" th:with="n=${@indianFormat}">
+        <thead><tr><th scope="col">Grade</th><th scope="col">Score</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="status-success">Excellent</span></th><td th:text="|${n.number(rules.excellentFrom())} and above|"></td></tr>
+          <tr><th scope="row"><span class="status-success">Good</span></th><td th:text="|${n.number(rules.goodFrom())} to below ${n.number(rules.excellentFrom())}|"></td></tr>
+          <tr><th scope="row"><span class="status-warning">Needs attention</span></th><td th:text="|${n.number(rules.attentionFrom())} to below ${n.number(rules.goodFrom())}|"></td></tr>
+          <tr><th scope="row"><span class="status-danger">High concern</span></th><td th:text="|Below ${n.number(rules.attentionFrom())}|"></td></tr>
+          <tr><th scope="row">Not enough data</th><td th:text="|Fewer than ${rules.minimumWorks()} works can be counted|"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="page-section reading">
+    <h2>What is left out</h2>
+    <ul class="plain-list">
+      <li>Records under dispute, until an officer decides the dispute</li>
+      <li>Works that are still going on</li>
+      <li>Completed works without a verified inspection</li>
+      <li>Works abandoned for reasons outside the contractor's control</li>
+    </ul>
+    <h2 class="block">Flags</h2>
+    <p>A flag is a sentence that points out a pattern. It does not change the score.</p>
+    <ul class="plain-list">
+      <li>The contractor abandoned a work through its own fault</li>
+      <li th:text="|The contractor caused ${rules.delayFlagCount()} or more delays in the last ${rules.delayFlagMonths()} months|"></li>
+      <li th:text="|The same kind of defect was found in ${rules.defectFlagWorks()} or more works|"></li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

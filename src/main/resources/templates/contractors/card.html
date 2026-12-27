@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('WORKPASS card', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here">
+    <a th:if="${me.role().name() != 'CONTRACTOR'}" th:href="@{/contractors}">Contractors</a>
+    <a th:href="@{/contractors/{id}(id=${contractor.id})}" th:text="${contractor.name}"></a> <span>QR card</span></nav>
+  <div class="id-card">
+    <a th:replace="~{fragments/parts :: logo('/')}">WORKPASS</a>
+    <div class="id-card-row">
+      <div>
+        <h2 th:text="${contractor.name}">Contractor</h2>
+        <p lang="ta" th:if="${!#strings.isEmpty(contractor.nameTamil)}" th:text="${contractor.nameTamil}"></p>
+        <p th:text="${contractor.contractorClass}">Class II</p>
+        <p th:text="|Registration ${contractor.registrationNumber}|"></p>
+        <p>Code <span class="code" th:text="${contractor.printedCode}">ABCD-1234</span></p>
+      </div>
+      <img th:src="@{/contractors/{id}/qr.svg(id=${contractor.id})}" width="190" height="190" alt="QR code of this contractor's passport">
+    </div>
+    <p class="secondary">Officials: scan this code and sign in to see the verified record.</p>
+  </div>
+  <div class="reading block no-print">
+    <p>The code opens <span class="code" th:text="${address}"></span></p>
+    <p class="message message-warning" th:if="${onlyLocal}">This address works only on this computer, so a phone cannot open it. README explains how to set APP_URL for a phone.</p>
+    <p>If a code cannot be scanned, type the letters and numbers in the search box of the contractor list.</p>
+    <button type="button" class="btn btn-primary" data-print><svg th:replace="~{fragments/parts :: icon('printer')}"></svg>Print card</button>
+  </div>
+</div>
+</body>
+</html>

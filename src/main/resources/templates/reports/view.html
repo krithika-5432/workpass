@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(|${report.type.label()} record|, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works}">Works</a> <a th:href="@{/works/{id}(id=${report.work.id}, tab='history')}" th:text="${report.work.title}"></a> <span th:text="${report.type.label()}"></span></nav>
+  <p><span th:class="${report.status.style()}" th:text="${report.status.label()}"></span><span th:if="${report.verifiedAt != null}" th:text="| by ${report.verifiedBy?.name} on ${@indianFormat.date(report.verifiedAt.toLocalDate())}|"></span></p>
+  <p class="message message-warning" th:if="${report.status.name() == 'RETURNED'}" th:text="|Returned: ${report.returnReason}|"></p>
+  <p class="message" th:if="${report.withdrawnAt != null}" th:text="|This record was withdrawn after a dispute on ${@indianFormat.date(report.withdrawnAt.toLocalDate())}. It does not count in the score.|"></p>
+  <p class="message" th:if="${report.corrects != null}">This record is a correction. <a th:href="@{/reports/{id}(id=${report.corrects.id})}">See the first version</a></p>
+  <p class="message message-warning" th:if="${dispute != null}">
+    <span th:text="${dispute.status.decided ? 'Dispute ' + #strings.toLowerCase(dispute.status.label()) + '.' : 'Under dispute. This record does not lower the score until an officer decides.'}"></span>
+    <a th:if="${me.role().name() != 'ADMIN' and me.role().name() != 'DECISION_OFFICER'}" th:href="@{/disputes/{id}(id=${dispute.id})}">Open the dispute</a></p>
+
+  <dl th:replace="~{fragments/parts :: record(${report}, ${fixedDefects})}"></dl>
+  <h2>Evidence</h2>
+  <p class="empty" th:if="${evidence.isEmpty()}">No files are attached.</p>
+  <ul th:replace="~{fragments/parts :: files(${evidence})}"></ul>
+
+  <div class="button-row no-print">
+    <a class="btn btn-primary" th:if="${canEdit}" th:href="@{/reports/{id}/edit(id=${report.id})}">Edit report</a>
+    <a class="btn btn-primary" th:if="${canDispute}" th:href="@{/reports/{id}/dispute(id=${report.id})}">Raise dispute</a>
+    <button type="button" class="btn btn-outline-primary" data-print>Print</button>
+  </div>
+  <p class="field-help" th:if="${canDispute}" th:text="|You can dispute this record until ${@indianFormat.date(lastDisputeDay)}.|"></p>
+
+  <section class="page-section" th:if="${!trail.isEmpty()}">
+    <h2>Record trail</h2>
+    <ol class="trail">
+      <li th:each="step : ${trail}"><svg th:replace="~{fragments/parts :: icon(${step.icon()})}"></svg>
+        <div><p><strong th:text="${step.what()}">Verified</strong></p>
+          <p th:text="${step.role().isEmpty() ? step.who() : step.who() + ', ' + #strings.toLowerCase(step.role())}">R. Kavitha, reviewing officer</p>
+          <p class="secondary" th:text="${@indianFormat.dateTime(step.time())}">05 Mar 2027</p>
+          <p class="typed" th:if="${step.detail() != null}" th:text="${step.detail()}">Reason</p></div></li>
+    </ol>
+  </section>
+
+  <section class="page-section" th:if="${report.status.name() == 'VERIFIED'}">
+    <h2>Contractor's replies</h2>
+    <p class="empty" th:if="${replies.isEmpty()}">The contractor has not replied.</p>
+    <ol class="messages" th:unless="${replies.isEmpty()}">
+      <li th:each="m : ${replies}"><p class="secondary" th:text="|${m.author.name}, ${@indianFormat.dateTime(m.createdAt)}|"></p><p class="typed" th:text="${m.body}"></p></li>
+    </ol>
+    <form class="form-page no-print" method="post" th:if="${me.role().name() == 'CONTRACTOR'}" th:action="@{/reports/{id}/reply(id=${report.id})}">
+      <div><label class="form-label" for="body">Your reply</label>
+        <textarea class="form-control" id="body" name="body" rows="3" maxlength="2000" required></textarea>
+        <p class="field-help">A reply is shown with the record. It does not change the score.</p></div>
+      <button type="submit" class="btn btn-outline-primary">Add reply</button>
+    </form>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(${user == null ? 'Add user' : 'Edit user'}, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/admin/users}">Users</a> <span th:text="${user == null ? 'Add user' : user.name}"></span></nav>
+  <form class="form-page" method="post" novalidate th:object="${form}"
+        th:action="${user == null} ? @{/admin/users/new} : @{/admin/users/{id}/edit(id=${user.id})}">
+    <p class="message message-error" role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+    <div class="form-grid">
+      <div><label class="form-label" for="name">Name</label>
+        <input class="form-control" th:field="*{name}" th:errorclass="is-invalid" autocomplete="off">
+        <p th:replace="~{fragments/parts :: error('name')}"></p></div>
+      <div><label class="form-label" for="email">Email</label>
+        <input class="form-control" type="email" th:field="*{email}" th:errorclass="is-invalid" autocomplete="off">
+        <p th:replace="~{fragments/parts :: error('email')}"></p></div>
+      <div><label class="form-label" for="role">Role</label>
+        <select class="form-select" th:field="*{role}" th:errorclass="is-invalid">
+          <option value="">Choose a role</option>
+          <option th:each="r : ${roles}" th:value="${r.name()}" th:text="${r.label()}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('role')}"></p></div>
+      <div><label class="form-label" for="contractorId">Contractor</label>
+        <select class="form-select" th:field="*{contractorId}">
+          <option value="">None</option>
+          <option th:each="c : ${contractors}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+        <p class="field-help">Only for the Contractor role.</p></div>
+      <div th:if="${user == null}"><label class="form-label" for="temporaryPassword">Temporary password</label>
+        <input class="form-control" type="password" id="temporaryPassword" name="temporaryPassword" autocomplete="new-password">
+        <p class="field-help">At least 10 characters. The user must change it at the first sign-in.</p></div>
+    </div>
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">Save user</button>
+      <a class="btn btn-outline-primary" th:href="@{/admin/users}">Cancel</a>
+    </div>
+  </form>
+
+  <th:block th:if="${user != null}">
+    <section class="page-section">
+      <h2>Reset password</h2>
+      <form class="filters" method="post" th:action="@{/admin/users/{id}/password(id=${user.id})}">
+        <div class="wide short"><label class="form-label" for="newTemporary">New temporary password</label>
+          <input class="form-control" type="password" id="newTemporary" name="temporaryPassword" minlength="10" required autocomplete="new-password"></div>
+        <button type="submit" class="btn btn-outline-primary">Reset password</button>
+      </form>
+    </section>
+    <section class="page-section" th:if="${user.id != me.id()}">
+      <h2 th:text="${user.active ? 'Deactivate account' : 'Activate account'}"></h2>
+      <p th:text="${user.active ? 'The user is signed out and cannot sign in again. Their records stay.' : 'The user can sign in again.'}"></p>
+      <form method="post" th:action="@{/admin/users/{id}/active(id=${user.id})}">
+        <input type="hidden" name="active" th:value="${!user.active}">
+        <button type="submit" class="btn btn-danger" th:if="${user.active}"
+                th:data-confirm="|Deactivate the account of ${user.name}?|">Deactivate account</button>
+        <button type="submit" class="btn btn-outline-primary" th:unless="${user.active}">Activate account</button>
+      </form>
+    </section>
+  </th:block>
+</div>
+</body>
+</html>

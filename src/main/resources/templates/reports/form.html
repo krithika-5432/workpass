@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(|${report == null ? 'New' : 'Edit'} ${#strings.toLowerCase(form.type.label())} report|, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works}">Works</a> <a th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a> <span th:text="${form.type.label()}"></span></nav>
+  <p class="message message-warning" th:if="${report != null and report.status.name() == 'RETURNED'}" th:text="|Returned: ${report.returnReason}|"></p>
+  <p class="message message-error" role="alert" th:if="${#fields.hasErrors('${form.*}')}">Some fields need attention. Nothing was saved yet.</p>
+
+  <form id="report-form" class="form-page" method="post" enctype="multipart/form-data" novalidate th:object="${form}" th:with="type=${form.type.name()}"
+        th:action="${report == null} ? @{/works/{id}/reports/new(id=${work.id})} : @{/reports/{id}/edit(id=${report.id})}">
+    <input type="hidden" name="type" th:value="${type}">
+
+    <div class="form-grid">
+      <div><label class="form-label" for="eventDate" th:text="${ {INSPECTION: 'Inspection date', DELAY: 'Date reported', EXTENSION: 'Request date', PENALTY: 'Order date', COMPLETION: 'Completion date', ABANDONMENT: 'Date work stopped'}.get(type) }">Date</label>
+        <input class="form-control" type="date" th:field="*{eventDate}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('eventDate')}"></p></div>
+
+      <div th:if="${type == 'INSPECTION'}"><label class="form-label" for="inspectionResult">Result</label>
+        <select class="form-select" th:field="*{inspectionResult}" th:errorclass="is-invalid">
+          <option value="">Choose a result</option>
+          <option th:each="r : ${results}" th:value="${r.name()}" th:text="${r.label()}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('inspectionResult')}"></p></div>
+
+      <div th:if="${type == 'DELAY'}"><label class="form-label" for="delayDays">Days late</label>
+        <input class="form-control" inputmode="numeric" th:field="*{delayDays}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('delayDays')}"></p></div>
+      <div th:if="${type == 'EXTENSION'}"><label class="form-label" for="extraDays">Extra days needed</label>
+        <input class="form-control" inputmode="numeric" th:field="*{extraDays}" th:errorclass="is-invalid">
+        <p th:replace="~{fragments/parts :: error('extraDays')}"></p></div>
+
+      <div th:if="${type == 'DELAY' or type == 'EXTENSION'}"><label class="form-label" for="reason">Reason</label>
+        <select class="form-select" th:field="*{reason}" th:errorclass="is-invalid">
+          <option value="">Choose a reason</option>
+          <option th:each="r : ${reasons}" th:value="${r.name()}" th:text="${r.label()}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('reason')}"></p></div>
+      <div th:if="${type == 'DELAY' or type == 'EXTENSION' or type == 'ABANDONMENT'}"><label class="form-label" for="cause">Who or what caused it</label>
+        <select class="form-select" th:field="*{cause}" th:errorclass="is-invalid">
+          <option value="">Choose a cause</option>
+          <option th:each="c : ${causes}" th:value="${c.name()}" th:text="${c.label()}"></option>
+        </select>
+        <p class="field-help">Only contractor causes can reduce the score.</p>
+        <p th:replace="~{fragments/parts :: error('cause')}"></p></div>
+
+      <th:block th:if="${type == 'PENALTY'}">
+        <div><label class="form-label" for="penaltyAmount">Amount, in Rs</label>
+          <input class="form-control" inputmode="decimal" th:field="*{penaltyAmount}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('penaltyAmount')}"></p></div>
+        <div><label class="form-label" for="orderNumber">Order number</label>
+          <input class="form-control" th:field="*{orderNumber}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('orderNumber')}"></p></div>
+        <div class="full"><label class="form-label" for="penaltyReason">Reason</label>
+          <input class="form-control" th:field="*{penaltyReason}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('penaltyReason')}"></p></div>
+      </th:block>
+
+      <div class="full" th:if="${type == 'INSPECTION'}"><label class="form-label" for="notes">Notes</label>
+        <textarea class="form-control" rows="5" th:field="*{notes}" th:errorclass="is-invalid"></textarea>
+        <p th:replace="~{fragments/parts :: error('notes')}"></p>
+        <th:block th:if="${aiAvailable}">
+          <button type="button" id="suggest" class="btn btn-outline-primary suggest" th:data-work="${work.id}">Suggest defect type</button>
+          <p class="field-help">An AI service reads the notes. Known names, emails and phone numbers are removed first. You decide what is saved.</p>
+          <p id="suggest-answer" role="status"></p>
+        </th:block></div>
+      <div class="full" th:if="${type != 'INSPECTION' and type != 'PENALTY'}"><label class="form-label" for="description" th:text="${type == 'ABANDONMENT' ? 'What happened' : 'Description (optional)'}">Description</label>
+        <textarea class="form-control" rows="4" th:field="*{description}" th:errorclass="is-invalid"></textarea>
+        <p th:replace="~{fragments/parts :: error('description')}"></p></div>
+    </div>
+
+    <section th:if="${type == 'INSPECTION'}">
+      <h2>Defects found</h2>
+      <p class="field-help">Leave this empty if there were none.</p>
+      <div id="defect-rows" th:data-next="${form.defects.size()}">
+        <th:block th:each="defect, i : *{defects}" th:if="${defect != null}">
+          <fieldset th:replace="~{:: defect-row(|defects[${i.index}]|, ${defect})}"></fieldset>
+        </th:block>
+      </div>
+      <button type="button" id="add-defect" class="btn btn-outline-primary">Add another defect</button>
+
+      <fieldset class="block" th:if="${!fixable.isEmpty()}">
+        <legend class="form-label">Earlier defects that are now fixed</legend>
+        <div class="check" th:each="d : ${fixable}">
+          <input type="checkbox" name="fixedDefects" th:value="${d.id}" th:id="|fixed-${d.id}|" th:checked="${#lists.contains(form.fixedDefects, d.id)}">
+          <label th:for="|fixed-${d.id}|" th:text="|${d.severity.label()}, ${d.category.label()}: ${d.description} (fix by ${@indianFormat.date(d.fixDueDate)})|"></label>
+        </div>
+      </fieldset>
+    </section>
+
+    <div><label class="form-label" for="files">Evidence</label>
+      <input class="form-control" type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.pdf" th:classappend="${#fields.hasErrors('files')} ? 'is-invalid'">
+      <p class="field-help">JPG, PNG or PDF. Up to 5 files, 5 MB each.</p>
+      <p th:replace="~{fragments/parts :: error('files')}"></p></div>
+
+    <div class="button-row">
+      <button type="submit" name="action" value="submit" class="btn btn-primary">Submit for review</button>
+      <button type="submit" name="action" value="draft" class="btn btn-outline-primary">Save draft</button>
+      <a class="btn btn-outline-primary" th:href="${report == null} ? @{/works/{id}(id=${work.id})} : @{/reports/{id}(id=${report.id})}">Cancel</a>
+    </div>
+  </form>
+
+  <section class="page-section" th:if="${!evidence.isEmpty()}">
+    <h2>Files already added</h2>
+    <ul class="plain-list">
+      <li th:each="file : ${evidence}">
+        <a th:href="@{/evidence/{id}(id=${file.id})}" th:text="${file.originalName}"></a>
+        <form class="d-inline" method="post" th:action="@{/evidence/{id}/remove(id=${file.id})}">
+          <button type="submit" class="link-button" th:data-confirm="|Remove ${file.originalName}? Changes you typed above are not saved.|">Remove</button></form>
+      </li>
+    </ul>
+  </section>
+
+  <!-- One defect. The page script copies the empty one below to add another. -->
+  <th:block th:if="${form.type.name() == 'INSPECTION'}">
+    <template id="defect-row"><fieldset th:replace="~{:: defect-row('defects[INDEX]', null)}"></fieldset></template>
+    <script th:src="@{/js/inspection.js}" defer></script>
+  </th:block>
+  <th:block th:if="false">
+    <fieldset class="defect-row" th:fragment="defect-row(name, defect)" th:with="saved=${defect != null}">
+      <legend>Defect</legend>
+      <div class="form-grid">
+        <div><label class="form-label" th:for="|${name}.category|">Type</label>
+          <select class="form-select" th:id="|${name}.category|" th:name="|${name}.category|">
+            <option value="">Choose a type</option>
+            <option th:each="c : ${categories}" th:value="${c.name()}" th:text="${c.label()}" th:selected="${defect?.category == c}"></option>
+          </select>
+          <p class="field-error" th:if="${saved and #fields.hasErrors(name + '.category')}">Choose a type.</p></div>
+        <div><label class="form-label" th:for="|${name}.severity|">Severity</label>
+          <select class="form-select" th:id="|${name}.severity|" th:name="|${name}.severity|">
+            <option value="">Choose a severity</option>
+            <option th:each="s : ${severities}" th:value="${s.name()}" th:text="${s.label()}" th:selected="${defect?.severity == s}"></option>
+          </select>
+          <p class="field-error" th:if="${saved and #fields.hasErrors(name + '.severity')}">Choose a severity.</p></div>
+        <div><label class="form-label" th:for="|${name}.cause|">Caused by</label>
+          <select class="form-select" th:id="|${name}.cause|" th:name="|${name}.cause|">
+            <option th:each="c : ${causes}" th:value="${c.name()}" th:text="${c.label()}" th:selected="${defect == null ? c.name() == 'CONTRACTOR' : defect.cause == c}"></option>
+          </select></div>
+        <div><label class="form-label" th:for="|${name}.fixDueDate|">Fix by</label>
+          <input class="form-control" type="date" th:id="|${name}.fixDueDate|" th:name="|${name}.fixDueDate|" th:value="${defect?.fixDueDate}">
+          <p class="field-error" th:if="${saved and #fields.hasErrors(name + '.fixDueDate')}">Enter a date on or after the inspection.</p></div>
+        <div class="full"><label class="form-label" th:for="|${name}.description|">Description</label>
+          <input class="form-control" maxlength="500" th:id="|${name}.description|" th:name="|${name}.description|" th:value="${defect?.description}">
+          <p class="field-error" th:if="${saved and #fields.hasErrors(name + '.description')}">Describe the defect in up to 500 characters.</p></div>
+      </div>
+      <button type="button" class="link-button" data-remove-row>Remove this defect</button>
+    </fieldset>
+  </th:block>
+</div>
+</body>
+</html>

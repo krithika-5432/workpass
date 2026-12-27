@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<!-- Small pieces used by many pages. -->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} - WORKPASS|">WORKPASS</title>
+  <meta name="theme-color" content="#050f37">
+  <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+  <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+  <link rel="stylesheet" th:href="@{/css/tokens.css}">
+  <link rel="stylesheet" th:href="@{/css/base.css}">
+  <link rel="stylesheet" th:href="@{/css/components.css}">
+  <link rel="stylesheet" th:href="@{/css/pages.css}">
+  <link rel="stylesheet" th:href="@{/css/print.css}" media="print">
+  <script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}" defer></script>
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+
+<body>
+
+<!-- One icon. The names are the ids in /img/icons.svg. Words always stand next to an icon. -->
+<svg th:fragment="icon(name)" class="icon" aria-hidden="true" focusable="false"><use th:href="@{|/img/icons.svg#${name}|}"></use></svg>
+
+<!-- The name of the website with its picture. -->
+<a class="site-name" th:fragment="logo(address)" th:href="@{${address}}"><img th:src="@{/img/logo.svg}" alt="" width="38" height="38">WORKPASS</a>
+
+<!-- The dark strip under every page. -->
+<footer class="site-footer" th:fragment="footer">
+  <div class="container-page site-footer-row">
+    <a th:replace="~{:: logo('/')}">WORKPASS</a>
+    <a th:href="@{/#how-it-works}">How it works</a>
+    <a th:href="@{/scoring-method}">Scoring method</a>
+    <a th:href="@{/help}">Help</a>
+    <a th:href="@{/about}">About this Prototype</a>
+  </div>
+</footer>
+
+<!-- Records that do not count now, because their dispute is not decided. -->
+<th:block th:fragment="held(reports)">
+  <div class="message message-warning" th:if="${!reports.isEmpty()}">
+    <strong>Under dispute, not counted now</strong>
+    <ul class="plain-list mb-0">
+      <li th:each="held : ${reports}"><a th:href="@{/reports/{id}(id=${held.id})}" th:text="|${held.type.label()}, ${held.summary()}|">Delay</a></li>
+    </ul>
+    <span>It lowers the score again only if the officer rejects the dispute.</span>
+  </div>
+</th:block>
+
+<!-- Previous and Next under a long table. -->
+<nav class="pager" th:fragment="pager(page)" th:if="${page.totalPages > 1}" aria-label="Pages">
+  <span class="secondary" th:text="${@pageLinks.range(page)}">1 to 15 of 30</span>
+  <a th:if="${page.hasPrevious()}" th:with="address=${@pageLinks.before(page)}" th:href="${address}">Previous</a>
+  <a th:if="${page.hasNext()}" th:with="address=${@pageLinks.after(page)}" th:href="${address}">Next</a>
+</nav>
+
+<!-- The error under one form field. It must sit inside a form that has th:object. -->
+<p class="field-error" th:fragment="error(field)" th:if="${#fields.hasErrors(field)}"
+   th:id="|${field}-error|" th:errors="*{__${field}__}">Error</p>
+
+<!-- Everything written in one report. -->
+<dl class="facts" th:fragment="record(report, fixedDefects)">
+  <div><dt>Work</dt><dd><a th:href="@{/works/{id}(id=${report.work.id})}" th:text="${report.work.title}">Work</a></dd></div>
+  <div><dt>Contractor</dt><dd th:text="${report.work.contractor.name}">Contractor</dd></div>
+  <div><dt>Block</dt><dd th:text="${report.work.block.name}">Block</dd></div>
+  <div><dt>Date</dt><dd th:text="${@indianFormat.date(report.eventDate)}">05 Mar 2027</dd></div>
+  <div th:if="${report.cause != null}"><dt>Cause</dt><dd th:text="${report.cause.label()}">Contractor</dd></div>
+
+  <th:block th:if="${report.type.name() == 'INSPECTION'}">
+    <div><dt>Result</dt><dd th:text="${report.inspectionResult == null ? 'Not entered' : report.inspectionResult.label()}">Satisfactory</dd></div>
+    <div><dt>Notes</dt><dd class="typed" th:text="${report.notes ?: 'Not entered'}">Notes</dd></div>
+    <div th:if="${!report.defects.isEmpty()}">
+      <dt>Defects</dt>
+      <dd>
+        <ol class="defects">
+          <li th:each="defect : ${report.defects}">
+            <strong th:text="|${defect.severity?.label() ?: 'Severity not entered'}, ${defect.category?.label() ?: 'category not entered'}|">Major, Drainage</strong>
+            <span th:text="${defect.description}">Description</span>
+            <span class="secondary" th:text="|Cause: ${defect.cause.label()}. Fix by ${@indianFormat.date(defect.fixDueDate)}.|"></span>
+            <span class="secondary" th:if="${defect.fixed}" th:text="|Fixed on ${@indianFormat.date(defect.fixedOn)}.|"></span>
+          </li>
+        </ol>
+      </dd>
+    </div>
+    <div th:if="${!#lists.isEmpty(fixedDefects)}">
+      <dt>Fixed defects</dt>
+      <dd>
+        <ul class="defects">
+          <li th:each="defect : ${fixedDefects}" th:text="|${defect.severity.label()}, ${defect.category.label()}: ${defect.description}|">Defect</li>
+        </ul>
+      </dd>
+    </div>
+  </th:block>
+
+  <th:block th:if="${report.type.name() == 'DELAY'}">
+    <div><dt>Days late</dt><dd th:text="${report.delayDays ?: 'Not entered'}">12</dd></div>
+    <div><dt>Reason</dt><dd th:text="${report.delayReason?.label() ?: 'Not entered'}">Reason</dd></div>
+  </th:block>
+
+  <th:block th:if="${report.type.name() == 'EXTENSION'}">
+    <div><dt>Extra days</dt><dd th:text="${report.extraDays ?: 'Not entered'}">12</dd></div>
+    <div><dt>Reason</dt><dd th:text="${report.extensionReason?.label() ?: 'Not entered'}">Reason</dd></div>
+  </th:block>
+
+  <th:block th:if="${report.type.name() == 'PENALTY'}">
+    <div><dt>Amount</dt><dd th:text="${@indianFormat.money(report.penaltyAmount)}">Rs 20,000</dd></div>
+    <div><dt>Reason</dt><dd th:text="${report.penaltyReason ?: 'Not entered'}">Reason</dd></div>
+    <div><dt>Order number</dt><dd th:text="${report.orderNumber ?: 'Not entered'}">Order</dd></div>
+  </th:block>
+
+  <div th:if="${!#strings.isEmpty(report.description)}"><dt>Description</dt><dd class="typed" th:text="${report.description}">Text</dd></div>
+  <div><dt>Reported by</dt><dd th:text="${report.createdBy.name}">Engineer</dd></div>
+</dl>
+
+<!-- Files. Pictures are shown small and open in full. -->
+<ul class="files" th:fragment="files(files)" th:if="${!#lists.isEmpty(files)}">
+  <li th:each="file : ${files}">
+    <a th:href="@{/evidence/{id}(id=${file.id})}" target="_blank" rel="noopener">
+      <img th:if="${file.image}" th:src="@{/evidence/{id}(id=${file.id})}" alt="" loading="lazy">
+      <span th:text="${file.originalName}">photo.png</span>
+    </a>
+    <span class="secondary" th:text="${@indianFormat.dateTime(file.uploadedAt)}">05 Mar 2027</span>
+  </li>
+</ul>
+
+<!-- The five parts of a score. -->
+<table class="table" th:fragment="score-parts(parts, total, limitLoss)">
+  <thead>
+    <tr>
+      <th scope="col">Part</th>
+      <th scope="col" class="number">Value</th>
+      <th scope="col" class="number">Weight</th>
+      <th scope="col" class="number">Points</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr th:each="part : ${parts}">
+      <th scope="row" th:text="${part.name()}">Time</th>
+      <td class="number" th:text="${@indianFormat.number(part.value())}">70</td>
+      <td class="number" th:text="|${@indianFormat.number(part.weight())}%|">30%</td>
+      <td class="number" th:text="${@indianFormat.number(part.points())}">21</td>
+    </tr>
+    <tr th:if="${limitLoss > 0}">
+      <th scope="row" colspan="3">Limit for abandoned works</th>
+      <td class="number" th:text="|-${@indianFormat.number(limitLoss)}|">-7.7</td>
+    </tr>
+  </tbody>
+  <tfoot>
+    <tr>
+      <th scope="row" colspan="3">Total</th>
+      <td class="number" th:text="${total == null ? 'Not enough data' : @indianFormat.number(total)}">83</td>
+    </tr>
+  </tfoot>
+</table>
+</body>
+</html>

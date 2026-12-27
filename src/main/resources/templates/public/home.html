@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Fair records of public works', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <section class="hero carousel slide" id="hero" data-bs-ride="false" aria-label="Introduction">
+    <div class="carousel-inner">
+      <div class="carousel-item active"><div class="container-page"><div class="hero-text">
+        <h1>A fair record of every contractor's work</h1>
+        <p>See how public works were delivered, with verified evidence behind every score.</p>
+        <a class="btn btn-primary" th:href="@{/login}">Sign in</a></div></div></div>
+      <div class="carousel-item slide-bridge"><div class="container-page"><div class="hero-text">
+        <h2>Scan a QR code, open the verified record</h2>
+        <p>Every contractor has a WORKPASS code. Officials scan it and see the facts, not a rumour.</p>
+        <a class="btn btn-primary" href="#how-it-works">How it works</a></div></div></div>
+      <div class="carousel-item slide-road"><div class="container-page"><div class="hero-text">
+        <h2>Every lost point has a reason</h2>
+        <p>The score is 100 minus a list of verified problems. Anyone can check the sum.</p>
+        <a class="btn btn-primary" th:href="@{/scoring-method}">See the scoring method</a></div></div></div>
+    </div>
+    <button type="button" class="hero-arrow back" data-bs-target="#hero" data-bs-slide="prev"><svg th:replace="~{fragments/parts :: icon('arrow-right')}"></svg><span class="visually-hidden">Previous picture</span></button>
+    <button type="button" class="hero-arrow next" data-bs-target="#hero" data-bs-slide="next"><svg th:replace="~{fragments/parts :: icon('arrow-right')}"></svg><span class="visually-hidden">Next picture</span></button>
+  </section>
+
+  <section class="red-band" aria-label="What WORKPASS does">
+    <div class="container-page">
+      <div class="topics">
+        <a th:href="@{/#how-it-works}"><svg th:replace="~{fragments/parts :: icon('qrcode')}"></svg>QR contractor <br>passport</a>
+        <a th:href="@{/scoring-method}"><svg th:replace="~{fragments/parts :: icon('scale')}"></svg>Explained <br>scoring</a>
+        <a th:href="@{/#officials}"><svg th:replace="~{fragments/parts :: icon('alert-triangle')}"></svg>Risk <br>alerts</a>
+        <a th:href="@{/#officials}"><svg th:replace="~{fragments/parts :: icon('history')}"></svg>Audit <br>trail</a>
+        <a th:href="@{/#officials}"><svg th:replace="~{fragments/parts :: icon('map-2')}"></svg>Block <br>analytics</a>
+        <a th:href="@{/#fair}"><svg th:replace="~{fragments/parts :: icon('gavel')}"></svg>Fair <br>disputes</a>
+      </div>
+      <div class="band-line"><p>Officials decide. WORKPASS shows them the facts.</p>
+        <a class="btn btn-light" th:href="@{/help}">Read the guide</a></div>
+    </div>
+  </section>
+
+  <div class="container-page">
+    <section class="home-section" id="officials">
+      <div class="section-head"><h2>From the building site to a clear decision</h2>
+        <a class="btn btn-navy" th:href="@{/scoring-method}">Scoring method</a></div>
+      <div class="photo-cards">
+        <a href="#recorded"><img th:src="@{/img/card-steel.jpg}" alt="Two workers tie steel bars at a building site" width="800" height="500"><span>What is recorded</span></a>
+        <a href="#how-it-works"><img th:src="@{/img/card-road.jpg}" alt="A road crew spreads and rolls asphalt" width="800" height="500"><span>How it works</span></a>
+        <a href="#who"><img th:src="@{/img/card-excavator.jpg}" alt="Two engineers stand beside an excavator" width="800" height="500"><span>Who uses it</span></a>
+      </div>
+      <dl class="two-columns page-section">
+        <div><dt>Risk alerts</dt><dd>Repeated delays, the same defect in several works, or one photo used twice are pointed out. An official looks and writes what they found.</dd></div>
+        <div><dt>Block analytics</dt><dd>Blocks are compared by finished works, delays, defects and scores, so repeated problems in an area can be seen.</dd></div>
+        <div><dt>Audit trail</dt><dd>Every record shows who submitted, verified, disputed and decided it, with the time.</dd></div>
+        <div><dt>QR passport</dt><dd>The code holds only a random address. Nothing is shown until an official signs in.</dd></div>
+      </dl>
+    </section>
+
+    <section class="home-section story" id="fair">
+      <div>
+        <h2>Fair to officials and to contractors</h2>
+        <p>Only verified records count. Causes outside the contractor's control, such as floods, design changes or
+          late payment by the department, do not reduce the score.</p>
+        <p>A contractor can dispute a wrong record. While it is under dispute it does not lower the score, and the
+          officer who verified it cannot decide the dispute.</p>
+        <blockquote><p>WORKPASS informs officials. It does not ban, reject or select any contractor.</p></blockquote>
+        <a class="round-link" th:href="@{/help}"><svg th:replace="~{fragments/parts :: icon('arrow-right')}"></svg><span>Guide for contractors<br>How to dispute a record</span></a>
+      </div>
+      <div class="story-photos">
+        <img class="main-photo" th:src="@{/img/inspector.jpg}" alt="An inspector in a helmet measures a steel roof sheet" width="900" height="760">
+        <img class="strokes" th:src="@{/img/strokes.svg}" alt="">
+        <img class="small-photo" th:src="@{/img/bridge-small.jpg}" alt="" width="700" height="280">
+      </div>
+    </section>
+  </div>
+
+  <section class="numbers" aria-label="The rules in numbers">
+    <dl class="container-page">
+      <div><dt>Parts in every score</dt><dd><svg th:replace="~{fragments/parts :: icon('adjustments')}"></svg><span th:text="${example.parts().size()}">5</span></dd></div>
+      <div><dt>People check each record: one reports, one verifies</dt><dd><svg th:replace="~{fragments/parts :: icon('users')}"></svg>2</dd></div>
+      <div><dt>Days to dispute a verified record</dt><dd><svg th:replace="~{fragments/parts :: icon('calendar')}"></svg><span th:text="${daysToDispute}">15</span></dd></div>
+      <div><dt>Finished works before a score is shown</dt><dd><svg th:replace="~{fragments/parts :: icon('building-community')}"></svg><span th:text="${minimumWorks}">3</span></dd></div>
+    </dl>
+  </section>
+
+  <div class="container-page">
+    <section class="home-section" id="how-it-works">
+      <div class="section-head"><h2>How it works</h2></div>
+      <ol class="steps">
+        <li><svg th:replace="~{fragments/parts :: icon('camera')}"></svg><h3>Record</h3><p>The field engineer reports what happened at the site and attaches photos or orders.</p></li>
+        <li><svg th:replace="~{fragments/parts :: icon('shield-check')}"></svg><h3>Verify</h3><p>A reviewing officer checks the report and its evidence, or returns it with a reason.</p></li>
+        <li><svg th:replace="~{fragments/parts :: icon('message-report')}"></svg><h3>Respond</h3><p>The contractor can reply, or dispute the record within <span th:text="${daysToDispute}">15</span> days.</p></li>
+        <li><svg th:replace="~{fragments/parts :: icon('qrcode')}"></svg><h3>Score and share</h3><p>The score follows the same published rules for everyone. The QR code opens it.</p></li>
+      </ol>
+    </section>
+
+    <section class="home-section example">
+      <div>
+        <h2>Not just a number</h2>
+        <p>Five parts make the score. Behind each part is the record that lowered it, with its photos and the names of the people who checked it.</p>
+        <a class="btn btn-primary" th:href="@{/scoring-method}">See the worked example</a>
+      </div>
+      <div>
+        <p class="preview-label">Example data</p>
+        <div class="register">
+          <div class="register-head">
+            <div>
+              <h3>Vaigai Civil Works</h3>
+              <p lang="ta">வைகை கட்டுமானப் பணிகள்</p>
+              <p class="secondary">Class II, registration DRDA-2019-0147</p>
+            </div>
+            <p class="register-score"><strong th:text="${@indianFormat.number(example.score())}">83</strong> Good</p>
+          </div>
+          <th:block th:replace="~{fragments/parts :: score-parts(${example.parts()}, ${example.score()}, ${0})}"></th:block>
+        </div>
+      </div>
+    </section>
+
+    <section class="home-section" id="recorded">
+      <div class="section-head"><h2>What is recorded</h2></div>
+    <dl class="two-columns">
+      <div><dt>Delays</dt><dd>How many days a work ran late, and who or what caused it.</dd></div>
+      <div><dt>Quality</dt><dd>Defects found in inspections, how serious they were, and whether they were fixed on time.</dd></div>
+      <div><dt>Completion</dt><dd>The date a work was finished and accepted by an officer.</dd></div>
+      <div><dt>Abandoned works</dt><dd>Works that stopped before the end, with the reason.</dd></div>
+      <div><dt>Extensions</dt><dd>Extra time that was allowed, and why it was needed.</dd></div>
+      <div><dt>Penalties</dt><dd>The amount charged, with the order number.</dd></div>
+    </dl>
+    </section>
+
+    <section class="home-section" id="who">
+      <div class="section-head"><h2>Who uses it</h2></div>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Who uses it">
+      <table class="table">
+        <thead><tr><th scope="col">Role</th><th scope="col">What they do</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Field engineer</th><td>Reports progress, inspections, delays, extensions and penalties for assigned works.</td></tr>
+          <tr><th scope="row">Reviewing officer</th><td>Verifies reports from their block and decides disputes about records verified by others.</td></tr>
+          <tr><th scope="row">Decision officer</th><td>Reads passports, compares contractors and prints reports. Cannot change records.</td></tr>
+          <tr><th scope="row">Contractor</th><td>Sees their own passport, replies to records and raises disputes.</td></tr>
+          <tr><th scope="row">Admin</th><td>Manages users, blocks, contractors, works and the scoring rules.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    </section>
+
+    <section class="home-section">
+      <div class="section-head"><h2>Questions</h2></div>
+    <details class="question">
+      <summary>What does "Not enough data" mean?</summary>
+      <p>A score is shown only after three finished works can be counted. One bad or good work is too little to judge by.</p>
+    </details>
+    <details class="question">
+      <summary>Can a low score stop a contractor from getting work?</summary>
+      <p>Not by itself. The score is information for officials, who follow the normal tender rules.</p>
+    </details>
+    <details class="question">
+      <summary>What happens when a contractor disputes a record?</summary>
+      <p>From that moment the record does not lower the score. An officer who did not verify it hears both sides and gives a
+        written reason. If the dispute is accepted, the record is corrected. If it is rejected, the record counts again.</p>
+    </details>
+    <details class="question">
+      <summary>Do old mistakes stay forever?</summary>
+      <p>The record stays, but older works count for less: 0.7 times after two years and 0.4 times after four.</p>
+    </details>
+    <details class="question">
+      <summary>Who can see a contractor's score?</summary>
+      <p>Signed-in officials and that contractor. Contractors cannot see each other, and visitors see no scores.</p>
+    </details>
+    </section>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,205 @@
+/* Reusable parts. Class names that start with "btn", "form" or "table" restyle Bootstrap. */
+
+/* Buttons */
+.btn {
+  align-items: center;
+  border-radius: 0;
+  border-width: 2px;
+  display: inline-flex;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  font-weight: 600;
+  gap: 8px;
+  justify-content: center;
+  min-height: 46px;
+  padding: 9px 24px;
+  transition: none;
+}
+
+.btn .icon { height: 20px; width: 20px; }
+.btn:focus-visible { box-shadow: none; outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.btn-primary, .btn-primary:active { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+.btn-primary:hover, .btn-primary:focus-visible { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+
+.btn-navy, .btn-navy:active { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+.btn-navy:hover, .btn-navy:focus-visible { background: #1b2860; border-color: #1b2860; color: #ffffff; }
+
+.btn-outline-primary { background: var(--surface); border-color: var(--navy); color: var(--navy); }
+.btn-outline-primary:hover, .btn-outline-primary:focus-visible { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+
+/* The outlined blue button of the header */
+.btn-outline-blue { background: var(--surface); border-color: var(--blue); color: var(--blue); }
+.btn-outline-blue:hover, .btn-outline-blue:focus-visible { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+
+/* For actions that are hard to undo */
+.btn-danger { background: var(--surface); border-color: var(--danger); color: var(--danger); }
+.btn-danger:hover, .btn-danger:focus-visible { background: var(--danger); border-color: var(--danger); color: #ffffff; }
+
+.btn-light, .btn-light:active { background: #ffffff; border-color: #ffffff; color: var(--primary-hover); }
+.btn-light:hover, .btn-light:focus-visible { background: var(--navy); border-color: var(--navy); color: #ffffff; }
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Forms */
+.form-label {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.form-control,
+.form-select {
+  border-radius: 0;
+  border-color: var(--field-border);
+  color: var(--text);
+  min-height: 44px;
+  transition: none;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--navy);
+  box-shadow: none;
+  outline: 3px solid var(--blue);
+  outline-offset: 1px;
+}
+
+.form-control.is-invalid {
+  background-image: none;
+  border-color: var(--danger);
+  padding-right: 12px;
+}
+
+.field-help {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 4px 0 0;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 14px;
+  font-weight: 600;
+  margin: 4px 0 0;
+}
+
+.form-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: 1fr 1fr;
+  max-width: 760px;
+}
+
+/* Tables. The wrapper scrolls, so a wide table never widens the page. */
+.table-scroll {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  max-height: 640px;
+  overflow: auto;
+}
+
+.table {
+  --bs-table-bg: var(--surface);
+  --bs-table-color: var(--text);
+  border-color: var(--border);
+  font-size: 15px;
+  margin: 0;
+}
+
+.table thead a { color: #ffffff; }
+
+.table > :not(caption) > * > * { padding: 13px 18px; }
+
+.table-scroll.full-height { max-height: none; }
+.table-scroll .table { min-width: 680px; }
+
+.table tbody th { font-weight: 400; }
+
+.passport-body .table thead th { position: static; }
+
+.table thead th {
+  background: var(--navy);
+  border-bottom: 0;
+  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  white-space: nowrap;
+}
+
+.table tbody tr:last-child > * { border-bottom: 0; }
+
+.table .number {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Statuses are words. Colour only supports the word. */
+.status-neutral { color: var(--text); }
+.status-success { color: var(--success); font-weight: 600; }
+.status-warning { color: var(--warning); font-weight: 600; }
+.status-danger { color: var(--danger); font-weight: 600; }
+
+/* Messages */
+.message {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy);
+  margin-bottom: var(--space-2);
+  padding: 12px 18px;
+}
+
+.message-success { border-color: var(--success); color: var(--success); }
+.message-warning { border-color: var(--warning); color: var(--warning); }
+.message-error { border-color: var(--danger); color: var(--danger); }
+
+.empty {
+  border-bottom: 1px solid var(--border);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: var(--space-3) 0;
+}
+
+/* Register: the sheet used for a contractor's passport. */
+.register { background: var(--surface); box-shadow: var(--shadow); max-width: 760px; }
+
+.register-head {
+  align-items: center;
+  border-top: 5px solid var(--red);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  justify-content: space-between;
+  padding: var(--space-3);
+}
+
+.register-head h2,
+.register-head h3,
+.register-head p { margin: 0; }
+
+.register-score { font-family: var(--font-heading); font-size: 18px; text-align: center; white-space: nowrap; }
+.register-score strong { display: block; font-size: 60px; font-weight: 600; line-height: 1; }
+
+.register .table tfoot > tr > * {
+  border-bottom: 0;
+  border-top: 2px solid var(--navy);
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .form-grid { grid-template-columns: 1fr; }
+  .register-head { padding: var(--space-2); }
+  .btn { padding: 9px 16px; }
+  .register .table > :not(caption) > * > * { padding: 12px 8px; }
+}

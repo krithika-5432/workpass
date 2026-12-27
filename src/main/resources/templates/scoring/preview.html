@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Preview effect', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/admin/scoring}">Scoring rules</a> <a th:href="@{/admin/scoring/{id}(id=${version.id})}" th:text="|Version ${version.versionNumber}|"></a> <span>Preview effect</span></nav>
+  <p>This is what each score would become. Nothing has changed yet.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Effect on scores">
+    <table class="table">
+      <thead><tr><th scope="col">Contractor</th><th scope="col" class="number">Score now</th><th scope="col">Grade now</th><th scope="col" class="number">New score</th><th scope="col">New grade</th><th scope="col" class="number">Change</th></tr></thead>
+      <tbody><tr th:each="row : ${rows}">
+        <th scope="row" th:text="${row.name()}"></th>
+        <td class="number" th:text="${row.score() == null ? 'None' : @indianFormat.number(row.score())}"></td><td th:text="${row.grade()?.label() ?: 'Not enough data'}"></td>
+        <td class="number" th:text="${row.newScore() == null ? 'None' : @indianFormat.number(row.newScore())}"></td><td th:text="${row.newGrade()?.label() ?: 'Not enough data'}"></td>
+        <td class="number" th:text="${row.change() == null ? '' : (row.change().signum() > 0 ? '+' : '') + @indianFormat.number(row.change())}"></td></tr></tbody>
+    </table>
+  </div>
+  <div class="button-row block" th:if="${version.status.name() == 'DRAFT'}">
+    <form method="post" th:action="@{/admin/scoring/{id}/publish(id=${version.id})}">
+      <button type="submit" class="btn btn-primary" data-confirm="Publish this version and recalculate every score?">Publish</button></form>
+    <a class="btn btn-outline-primary" th:href="@{/admin/scoring/{id}(id=${version.id})}">Back to the draft</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Raise dispute', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works/{id}(id=${report.work.id})}" th:text="${report.work.title}"></a> <a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.summary()}"></a> <span>Raise dispute</span></nav>
+  <p>Explain what is wrong with this record. An officer who did not verify it will decide.
+    Until then the record does not lower your score. If the dispute is rejected, the record counts again.</p>
+  <form class="form-page" method="post" enctype="multipart/form-data" th:action="@{/reports/{id}/dispute(id=${report.id})}">
+    <div><label class="form-label" for="explanation">What is wrong</label>
+      <textarea class="form-control" id="explanation" name="explanation" rows="6" maxlength="2000" required th:text="${explanation}"></textarea></div>
+    <div><label class="form-label" for="files">Your evidence (optional)</label>
+      <input class="form-control" type="file" id="files" name="files" multiple accept=".jpg,.jpeg,.png,.pdf">
+      <p class="field-help">JPG, PNG or PDF. Up to 5 files, 5 MB each.</p></div>
+    <div class="button-row"><button type="submit" class="btn btn-primary" data-confirm="Send this dispute? Each record can be disputed only once.">Send dispute</button>
+      <a class="btn btn-outline-primary" th:href="@{/reports/{id}(id=${report.id})}">Cancel</a></div>
+  </form>
+</div>
+</body>
+</html>

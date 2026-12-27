@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Something went wrong', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="reading">
+    <p>The problem is on our side. Nothing you typed was the cause. Try again in a few minutes.</p>
+    <p><a th:href="@{${me == null ? '/' : '/dashboard'}}" th:text="${me == null ? 'Back to the home page' : 'Back to the dashboard'}">Back</a></p>
+  </div>
+</div>
+</body>
+</html>

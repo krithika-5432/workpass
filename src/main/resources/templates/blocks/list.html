@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Blocks', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p>Each block has one reviewing officer, who verifies the reports from its works.</p>
+  <p class="empty" th:if="${blocks.isEmpty()}">No blocks have been added yet.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Blocks" th:unless="${blocks.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Block</th><th scope="col">Reviewing officer</th></tr></thead>
+      <tbody>
+        <tr th:each="block : ${blocks}">
+          <th scope="row" th:text="${block.name}"></th>
+          <td>
+            <form class="button-row" method="post" th:action="@{/admin/blocks/{id}(id=${block.id})}">
+              <select class="form-select short" name="officerId" required th:aria-label="|Reviewing officer of ${block.name}|">
+                <option value="">Choose an officer</option>
+                <option th:each="o : ${officers}" th:value="${o.id}" th:text="${o.name}" th:selected="${block.reviewingOfficer?.id == o.id}"></option>
+              </select>
+              <button type="submit" class="btn btn-outline-primary">Change officer</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <section class="page-section">
+    <h2>Add block</h2>
+    <form class="filters" method="post" th:action="@{/admin/blocks}">
+      <div class="wide"><label class="form-label" for="name">Block name</label>
+        <input class="form-control" id="name" name="name" maxlength="100" required></div>
+      <div class="wide"><label class="form-label" for="officerId">Reviewing officer</label>
+        <select class="form-select" id="officerId" name="officerId" required>
+          <option value="">Choose an officer</option>
+          <option th:each="o : ${officers}" th:value="${o.id}" th:text="${o.name}"></option>
+        </select></div>
+      <button type="submit" class="btn btn-primary">Add block</button>
+    </form>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,151 @@
+/* Plain HTML elements, and the header, banner and footer around every page. */
+
+body {
+  background: var(--page);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+main { flex: 1; width: 100%; }
+
+h1,
+h2,
+h3 {
+  color: var(--text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0 0 var(--space-2);
+}
+
+h1 { font-size: 44px; }
+h2 { font-size: 30px; }
+h3 { font-size: 20px; }
+
+p { margin: 0 0 var(--space-2); }
+
+a { color: var(--text); text-decoration-color: var(--primary); text-underline-offset: 3px; }
+a:hover { color: var(--primary); }
+
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.icon { flex: none; height: 24px; width: 24px; }
+
+.container-page {
+  margin: 0 auto;
+  max-width: calc(var(--content-width) + 2 * var(--space-3));
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+  width: 100%;
+}
+
+.secondary { color: var(--text-secondary); }
+.page-section { margin-top: var(--space-6); }
+
+/* Header */
+.site-header { background: var(--surface); position: relative; z-index: 20; }
+
+.site-header-row {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-height: 84px;
+}
+
+.site-name {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  gap: 10px;
+  letter-spacing: .5px;
+  text-decoration: none;
+}
+
+.site-name:hover { color: var(--text); }
+.site-name img { height: 38px; width: 38px; }
+
+.site-menu { flex: 1; font-family: var(--font-heading); font-weight: 500; }
+.site-menu > a:not(.btn),
+.site-menu .menu-group { background: none; border: 0; color: var(--text); font-weight: 500; padding: 8px 0; text-decoration: none; }
+.site-menu > a:not(.btn):hover,
+.site-menu .menu-group:hover,
+.site-menu [aria-current],
+.site-menu .menu-group.is-current { color: var(--primary); }
+.site-menu .menu-group::after {
+  border-bottom: 1.5px solid;
+  border-right: 1.5px solid;
+  content: "";
+  display: inline-block;
+  height: 6px;
+  margin: 0 2px 3px 7px;
+  transform: rotate(45deg);
+  width: 6px;
+}
+
+.site-menu .dropdown-menu { border: 0; border-radius: 0; border-top: 3px solid var(--red); box-shadow: var(--shadow); padding: var(--space-1) 0; }
+.site-menu .dropdown-item { align-items: center; color: var(--text); display: flex; gap: 10px; padding: 9px 20px; }
+.site-menu .dropdown-item .icon { color: var(--red); height: 20px; width: 20px; }
+.site-menu .dropdown-item:hover,
+.site-menu .dropdown-item:focus,
+.site-menu .dropdown-item[aria-current] { background: var(--page); color: var(--primary); }
+
+.menu-end { align-items: center; display: flex; gap: var(--space-2); margin-left: auto; }
+.menu-end a:not(.btn) { align-items: center; color: var(--text); display: inline-flex; gap: 6px; text-decoration: none; }
+.menu-end a:not(.btn):hover { color: var(--primary); }
+.menu-end .icon { height: 22px; width: 22px; }
+.menu-end .count { background: var(--primary); color: #ffffff; font-size: 13px; font-weight: 600; line-height: 20px; min-width: 20px; padding: 0 5px; text-align: center; }
+
+/* The picture behind a page's title */
+.banner { background: var(--navy) center / cover no-repeat url("../img/hero-government.jpg"); color: #ffffff; padding: 52px 0 56px; }
+/* The left side is darker, so that the title can be read on the workers. */
+.banner-road { background-image: linear-gradient(90deg, rgb(5 15 55 / 75%), transparent 70%), url("../img/hero-road.jpg"); }
+.banner-bridge { background-image: url("../img/hero-bridge.jpg"); }
+.banner h1 { color: #ffffff; margin: 0; max-width: 900px; overflow-wrap: anywhere; text-shadow: 0 1px 12px rgb(5 15 55 / 60%); }
+.banner + main { padding-top: 40px; }
+
+/* Footer */
+.site-footer { background: var(--navy); color: #c9cee0; margin-top: var(--space-8); padding: 40px 0; }
+.site-footer .site-name,
+.site-footer .site-name:hover { color: #ffffff; font-size: 22px; }
+.site-footer .site-name img { height: 32px; width: 32px; }
+.site-footer a { color: #ffffff; }
+.site-footer a:hover { color: #ffffff; text-decoration-thickness: 2px; }
+.site-footer :focus-visible { outline-color: #ffffff; }
+.site-footer-row { align-items: center; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+
+/* Hidden until a keyboard user presses Tab. */
+.skip-link { left: -9999px; position: absolute; }
+.skip-link:focus { background: var(--surface); left: var(--space-2); padding: var(--space-1) var(--space-2); top: var(--space-1); z-index: 30; }
+
+@media (min-width: 1200px) {
+  .btn.menu-button { display: none; }
+  .site-menu.collapse { align-items: center; display: flex; gap: 26px; margin-left: 24px; }
+}
+
+@media (max-width: 1199px) {
+  .site-header-row { min-height: 68px; }
+  .menu-button { margin-left: auto; }
+  .site-menu { flex-basis: 100%; padding-bottom: var(--space-2); }
+  .site-menu > a:not(.btn), .site-menu .menu-group { border-top: 1px solid var(--border); display: block; padding: 11px 0; text-align: left; width: 100%; }
+  .site-menu .dropdown-menu { box-shadow: none; position: static !important; transform: none !important; }
+  .menu-end { border-top: 1px solid var(--border); flex-wrap: wrap; margin: 0; padding-top: 12px; }
+}
+
+@media (max-width: 600px) {
+  h1 { font-size: 30px; }
+  h2 { font-size: 24px; }
+  .container-page { padding-left: var(--space-2); padding-right: var(--space-2); }
+  .site-name { font-size: 22px; }
+  .banner { padding: 32px 0 36px; }
+  .banner + main { padding-top: 28px; }
+  .site-footer { margin-top: var(--space-6); }
+}

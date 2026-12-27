@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Contractors', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/contractors}">
+    <div class="wide"><label class="form-label" for="q">Name, registration or passport code</label>
+      <input class="form-control" id="q" name="q" type="search" th:value="${param.q}"></div>
+    <div><label class="form-label" for="contractorClass">Class</label>
+      <select class="form-select" id="contractorClass" name="contractorClass">
+        <option value="">All classes</option>
+        <option th:each="c : ${classes}" th:value="${c}" th:text="${c}" th:selected="${#strings.equals(param.contractorClass, c)}"></option>
+      </select></div>
+    <div><label class="form-label" for="grade">Grade</label>
+      <select class="form-select" id="grade" name="grade">
+        <option value="">All grades</option>
+        <option th:each="g : ${grades}" th:value="${g.name()}" th:text="${g.label()}" th:selected="${#strings.equals(param.grade, g.name())}"></option>
+        <option value="NONE" th:selected="${#strings.equals(param.grade, 'NONE')}">Not enough data</option>
+      </select></div>
+    <div><label class="form-label" for="blockId">Block</label>
+      <select class="form-select" id="blockId" name="blockId">
+        <option value="">All blocks</option>
+        <option th:each="b : ${blocks}" th:value="${b.id}" th:text="${b.name}" th:selected="${#strings.equals(param.blockId, b.id)}"></option>
+      </select></div>
+    <div><label class="form-label" for="flag">Flag</label>
+      <select class="form-select" id="flag" name="flag">
+        <option value="">Any or none</option>
+        <option th:each="f : ${ {'any', 'abandonment', 'delays', 'defects'} }" th:value="${f}"
+                th:text="${ {any: 'Has a flag', abandonment: 'Abandoned work', delays: 'Repeated delays', defects: 'Repeated defects'}.get(f) }"
+                th:selected="${#strings.equals(param.flag, f)}"></option>
+      </select></div>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+    <a class="btn btn-primary" th:if="${me.role().name() == 'ADMIN'}" th:href="@{/contractors/new}">Add contractor</a>
+  </form>
+
+  <p class="empty" th:if="${contractors.isEmpty()}">No contractors match this search.</p>
+  <form method="get" th:action="@{/contractors/compare}" th:unless="${contractors.isEmpty()}">
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Contractors">
+      <table class="table">
+        <thead><tr>
+          <th scope="col">Compare</th><th scope="col">Contractor</th><th scope="col">Registration</th><th scope="col">Class</th>
+          <th scope="col" class="number">Finished works</th><th scope="col" class="number">Score</th><th scope="col">Grade</th><th scope="col">Flags</th>
+        </tr></thead>
+        <tbody>
+          <tr th:each="row : ${contractors}">
+            <td><input type="checkbox" name="ids" th:value="${row.id()}" th:aria-label="|Compare ${row.name()}|"></td>
+            <th scope="row"><a th:href="@{/contractors/{id}(id=${row.id()})}" th:text="${row.name()}"></a></th>
+            <td class="text-nowrap" th:text="${row.registrationNumber()}"></td>
+            <td class="text-nowrap" th:text="${row.contractorClass()}"></td>
+            <td class="number" th:text="${row.finishedWorks()}"></td>
+            <td class="number" th:text="${row.score() == null ? 'None' : @indianFormat.number(row.score())}"></td>
+            <td><span th:class="${row.grade()?.style()}" th:text="${row.grade()?.label() ?: 'Not enough data'}"></span></td>
+            <td th:text="${row.flags() ?: 'None'}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="field-help">Select a name to open the passport. Tick two to four contractors to compare them.</p>
+    <button type="submit" class="btn btn-outline-primary">Compare</button>
+  </form>
+  <th:block th:replace="~{fragments/parts :: pager(${contractors})}"></th:block>
+</div>
+</body>
+</html>

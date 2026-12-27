@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/public :: page('Help', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <p class="reading">Short guides for each role. Forgot your password? An admin can give you a temporary one.</p>
+
+  <section class="page-section reading">
+    <h2>Field engineer</h2>
+    <ol>
+      <li>Open <strong>Works</strong> and choose one of your works.</li>
+      <li>Choose what to report, such as Add inspection or Report delay.</li>
+      <li>Fill in the form and attach photos or a PDF, up to 5 files of 5 MB each.</li>
+      <li>Save a draft to finish later, or submit it for review.</li>
+      <li>If a report is returned, read the reason, correct the report and submit it again.</li>
+    </ol>
+  </section>
+  <section class="page-section reading">
+    <h2>Reviewing officer</h2>
+    <ol>
+      <li>Open <strong>Verification</strong>. The oldest report is first.</li>
+      <li>Read the report, open every file, then verify it or return it with a reason.</li>
+      <li>Open <strong>Disputes</strong> and start a review. You cannot decide a dispute about a record you verified.</li>
+      <li>Ask both sides for information if you need it. Accept or reject with a written reason.</li>
+    </ol>
+  </section>
+  <section class="page-section reading">
+    <h2>Contractor</h2>
+    <ol>
+      <li>Open <strong>My passport</strong> to see your score, your works and every verified record.</li>
+      <li>Choose <strong>Why this score</strong> to see where each point was lost.</li>
+      <li>If a record is wrong, open it and choose <strong>Raise dispute</strong> within 15 days of verification.</li>
+      <li>While the dispute is open, the record does not lower your score.</li>
+      <li>Answer any question from the officer on the dispute page.</li>
+    </ol>
+  </section>
+  <section class="page-section reading">
+    <h2>Decision officer</h2>
+    <ol>
+      <li>Open <strong>Contractors</strong> and filter by class, grade, block or flag.</li>
+      <li>Open a passport and read the reasons, not only the score.</li>
+      <li>To open a passport from a printed card, scan its QR code and sign in, or type its code in the search box.</li>
+      <li>Open <strong>Analysis</strong>, then Risk alerts. Look at the records and write what you found.</li>
+      <li>Open <strong>Analysis</strong>, then Block analytics, to see where problems repeat.</li>
+      <li>Tick two to four contractors to compare them side by side.</li>
+      <li>Open <strong>Analysis</strong>, then Reports, to print a summary or save it as a CSV file.</li>
+    </ol>
+  </section>
+  <section class="page-section reading">
+    <h2>Admin</h2>
+    <ol>
+      <li>Add users, blocks, contractors and works from the menu.</li>
+      <li>Give a new user the temporary password in person. They must change it at the first sign-in.</li>
+      <li>To change the scoring, create a version, preview its effect, then publish it.</li>
+      <li>Open <strong>Manage</strong>, then Audit log, to see who changed what, and when.</li>
+    </ol>
+  </section>
+</div>
+</body>
+</html>

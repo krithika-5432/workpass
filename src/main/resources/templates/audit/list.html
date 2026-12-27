@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Audit log', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <form class="filters" method="get" th:action="@{/admin/audit}">
+    <div class="wide"><label class="form-label" for="q">User or action</label><input class="form-control" id="q" name="q" type="search" th:value="${param.q}"></div>
+    <div><label class="form-label" for="recordType">Record</label>
+      <select class="form-select" id="recordType" name="recordType"><option value="">All records</option>
+        <option th:each="t : ${recordTypes}" th:value="${t}" th:text="${t}" th:selected="${#strings.equals(param.recordType, t)}"></option></select></div>
+    <div><label class="form-label" for="from">From</label><input class="form-control" type="date" id="from" name="from" th:value="${param.from}"></div>
+    <div><label class="form-label" for="to">To</label><input class="form-control" type="date" id="to" name="to" th:value="${param.to}"></div>
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+  </form>
+  <p class="empty" th:if="${entries.isEmpty()}">No entries match this search.</p>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Audit log" th:unless="${entries.isEmpty()}">
+    <table class="table">
+      <thead><tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">Record</th><th scope="col">Old value</th><th scope="col">New value</th></tr></thead>
+      <tbody><tr th:each="e : ${entries}">
+        <td class="text-nowrap" th:text="${@indianFormat.dateTime(e.createdAt)}"></td><td th:text="${e.user?.name ?: 'System'}"></td><td th:text="${e.action}"></td>
+        <td class="text-nowrap" th:with="page=${ {Report: '/reports/', Contractor: '/contractors/', Work: '/works/'}.get(e.recordType) }">
+          <a th:if="${page != null and !#strings.contains(e.action, 'draft')}" th:href="@{${page + e.recordId}}" th:text="|${e.recordType} ${e.recordId}|"></a>
+          <span th:unless="${page != null and !#strings.contains(e.action, 'draft')}" th:text="|${e.recordType} ${e.recordId}|"></span></td><td th:text="${e.oldValue}"></td><td th:text="${e.newValue}"></td></tr></tbody>
+    </table>
+  </div>
+  <th:block th:replace="~{fragments/parts :: pager(${entries})}"></th:block>
+</div>
+</body>
+</html>

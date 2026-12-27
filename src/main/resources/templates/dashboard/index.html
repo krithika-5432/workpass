@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page('Dashboard', ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <div class="figures">
+    <a th:each="figure : ${figures}" th:href="@{${figure.href()}}">
+      <svg th:replace="~{fragments/parts :: icon(${figure.icon()})}"></svg>
+      <strong th:text="${figure.value()}">4</strong> <span th:text="${figure.label()}">Works</span>
+    </a>
+  </div>
+
+  <!-- Admin -->
+  <section class="block" th:if="${me.role().name() == 'ADMIN'}">
+    <div class="heading-row"><h2>Recent changes</h2><a th:href="@{/admin/audit}">Open audit log</a></div>
+    <p class="empty" th:if="${changes.isEmpty()}">Nothing has been changed yet.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Recent changes" th:unless="${changes.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Time</th><th scope="col">User</th><th scope="col">Action</th><th scope="col">New value</th></tr></thead>
+        <tbody>
+          <tr th:each="entry : ${changes}">
+            <td class="text-nowrap" th:text="${@indianFormat.dateTime(entry.createdAt)}"></td>
+            <td th:text="${entry.user?.name ?: 'System'}"></td>
+            <td th:text="|${entry.action} (${entry.recordType} ${entry.recordId})|"></td>
+            <td th:text="${entry.newValue}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Field engineer -->
+  <th:block th:if="${me.role().name() == 'FIELD_ENGINEER'}">
+    <section class="block">
+      <h2>Returned to you</h2>
+      <p class="empty" th:if="${returned.isEmpty()}">No reports have been returned to you.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Returned reports" th:unless="${returned.isEmpty()}">
+        <table class="table">
+          <thead><tr><th scope="col">Report</th><th scope="col">Work</th><th scope="col">Reason</th></tr></thead>
+          <tbody>
+            <tr th:each="report : ${returned}">
+              <th scope="row"><a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.type.label()}"></a></th>
+              <td th:text="${report.work.title}"></td>
+              <td th:text="${report.returnReason}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Due in the next 30 days</h2>
+      <p class="empty" th:if="${dueSoon.isEmpty()}">None of your works is due in the next 30 days.</p>
+      <th:block th:unless="${dueSoon.isEmpty()}"><th:block th:replace="~{:: works(${dueSoon}, 'Works due soon')}"></th:block></th:block>
+    </section>
+  </th:block>
+
+  <!-- Reviewing officer -->
+  <th:block th:if="${me.role().name() == 'REVIEWING_OFFICER'}">
+    <section class="block">
+      <h2>Waiting for you</h2>
+      <p class="empty" th:if="${waiting.isEmpty()}">No reports are waiting for review.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Waiting reports" th:unless="${waiting.isEmpty()}">
+        <table class="table">
+          <thead><tr><th scope="col">Report</th><th scope="col">Work</th><th scope="col">Engineer</th><th scope="col">Date</th></tr></thead>
+          <tbody>
+            <tr th:each="report : ${waiting}">
+              <th scope="row"><a th:href="@{/verification(id=${report.id})}" th:text="${report.summary()}"></a></th>
+              <td th:text="${report.work.title}"></td>
+              <td th:text="${report.createdBy.name}"></td>
+              <td class="text-nowrap" th:text="${@indianFormat.date(report.eventDate)}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block">
+      <h2>Overdue works</h2>
+      <p class="empty" th:if="${overdue.isEmpty()}">No works in your block are overdue.</p>
+      <th:block th:unless="${overdue.isEmpty()}"><th:block th:replace="~{:: works(${overdue}, 'Overdue works')}"></th:block></th:block>
+    </section>
+  </th:block>
+
+  <!-- Decision officer -->
+  <th:block th:if="${me.role().name() == 'DECISION_OFFICER'}">
+    <section class="block">
+      <h2>Contractors by grade</h2>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Contractors by grade">
+        <table class="table">
+          <thead><tr><th scope="col">Grade</th><th scope="col" class="number">Contractors</th><th scope="col">Share</th></tr></thead>
+          <tbody>
+            <tr th:each="grade : ${grades}">
+              <th scope="row"><a th:href="@{/contractors(grade=${grade.key()})}" th:text="${grade.label()}">Good</a></th>
+              <td class="number" th:text="${grade.count()}">2</td>
+              <td><progress th:value="${grade.count()}" th:max="${#lists.size(grades) == 0 ? 1 : figures[0].value()}" aria-hidden="true"></progress></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block">
+      <div class="heading-row"><h2>Contractors with flags</h2><a th:href="@{/contractors(flag='any')}">Open the list</a></div>
+      <p class="empty" th:if="${flagged.isEmpty()}">No contractor has a flag.</p>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Contractors with flags" th:unless="${flagged.isEmpty()}">
+        <table class="table">
+          <thead><tr><th scope="col">Contractor</th><th scope="col">Flags</th><th scope="col" class="number">Score</th></tr></thead>
+          <tbody>
+            <tr th:each="row : ${flagged}">
+              <th scope="row"><a th:href="@{/contractors/{id}(id=${row.contractor.id})}" th:text="${row.contractor.name}"></a></th>
+              <td>
+                <div th:if="${row.abandonmentFlag}">Abandoned work</div>
+                <div th:if="${row.delayFlag}">Repeated delays</div>
+                <div th:if="${row.defectFlag}">Repeated defects</div>
+              </td>
+              <td class="number" th:text="${row.score == null ? 'None' : @indianFormat.number(row.score)}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <section class="block">
+      <div class="heading-row"><h2>Days of delay by block</h2><a th:href="@{/analytics}">Compare the blocks</a></div>
+      <div class="chart-box"><div class="chart">
+        <canvas data-chart="bar" data-name="Total days" role="img" aria-label="Bar chart of the days of delay in each block. The table below has the same numbers."
+                th:attr="data-labels=${#strings.listJoin(delays.rows().![get(0)], '|')}, data-values=${#strings.listJoin(delays.rows().![get(2)], '|')}"></canvas>
+      </div></div>
+      <details class="chart-table">
+        <summary>Show as a table</summary>
+        <table class="table">
+          <thead><tr><th scope="col">Block</th><th scope="col" class="number">Days</th></tr></thead>
+          <tbody><tr th:each="row : ${delays.rows()}"><th scope="row" th:text="${row[0]}"></th><td class="number" th:text="${row[2]}"></td></tr></tbody>
+        </table>
+      </details>
+      <script th:src="@{/vendor/chartjs/chart.umd.min.js}" defer></script>
+      <script th:src="@{/js/charts.js}" defer></script>
+    </section>
+  </th:block>
+
+  <!-- Contractor -->
+  <section class="block" th:if="${me.role().name() == 'CONTRACTOR'}">
+    <h2>Records you can still dispute</h2>
+    <p class="empty" th:if="${disputable.isEmpty()}">There are no new records to dispute.</p>
+    <div class="table-scroll" tabindex="0" role="region" aria-label="Records you can still dispute" th:unless="${disputable.isEmpty()}">
+      <table class="table">
+        <thead><tr><th scope="col">Record</th><th scope="col">Work</th><th scope="col">Last day to dispute</th></tr></thead>
+        <tbody>
+          <tr th:each="report : ${disputable}">
+            <th scope="row"><a th:href="@{/reports/{id}(id=${report.id})}" th:text="${report.summary()}"></a></th>
+            <td th:text="${report.work.title}"></td>
+            <td class="text-nowrap" th:text="${@indianFormat.date(lastDays.get(report.id))}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <th:block th:if="false">
+    <div class="table-scroll" tabindex="0" role="region" th:fragment="works(list, name)" th:aria-label="${name}">
+      <table class="table">
+        <thead><tr><th scope="col">Work</th><th scope="col">Contractor</th><th scope="col">Due date</th><th scope="col" class="number">Progress</th></tr></thead>
+        <tbody>
+          <tr th:each="work : ${list}">
+            <th scope="row"><a th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a></th>
+            <td th:text="${work.contractor.name}"></td>
+            <td class="text-nowrap" th:text="${@indianFormat.date(work.currentDueDate)}"></td>
+            <td class="number" th:text="|${work.progressPercent}%|"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </th:block>
+</div>
+</body>
+</html>

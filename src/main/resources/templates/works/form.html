@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/app :: page(${work == null ? 'Add work' : 'Edit work'}, ~{::#page-content})}">
+<body>
+<div id="page-content">
+  <nav class="crumbs" aria-label="You are here"><a th:href="@{/works}">Works</a>
+    <a th:if="${work != null}" th:href="@{/works/{id}(id=${work.id})}" th:text="${work.title}"></a> <span th:text="${work == null ? 'Add work' : 'Edit'}"></span></nav>
+  <form class="form-page" method="post" novalidate th:object="${form}" th:with="fixed=${work != null and work.status.name() != 'AWARDED'}"
+        th:action="${work == null} ? @{/works/new} : @{/works/{id}/edit(id=${work.id})}">
+    <p class="message message-error" role="alert" th:each="message : ${#fields.globalErrors()}" th:text="${message}"></p>
+    <p class="message" th:if="${fixed}">This work has started, so its contractor, block, value and dates can no longer be changed.</p>
+    <div class="form-grid">
+      <div class="full"><label class="form-label" for="title">Title</label>
+        <input class="form-control" th:field="*{title}" th:errorclass="is-invalid" maxlength="200">
+        <p th:replace="~{fragments/parts :: error('title')}"></p></div>
+      <div th:if="${!fixed}"><label class="form-label" for="contractorId">Contractor</label>
+        <select class="form-select" th:field="*{contractorId}" th:errorclass="is-invalid">
+          <option value="">Choose a contractor</option>
+          <option th:each="c : ${contractors}" th:value="${c.id}" th:text="${c.name}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('contractorId')}"></p></div>
+      <div th:if="${!fixed}"><label class="form-label" for="blockId">Block</label>
+        <select class="form-select" th:field="*{blockId}" th:errorclass="is-invalid">
+          <option value="">Choose a block</option>
+          <option th:each="b : ${blocks}" th:value="${b.id}" th:text="${b.name}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('blockId')}"></p></div>
+      <div><label class="form-label" for="engineerId">Field engineer</label>
+        <select class="form-select" th:field="*{engineerId}" th:errorclass="is-invalid">
+          <option value="">Choose an engineer</option>
+          <option th:each="e : ${engineers}" th:value="${e.id}" th:text="${e.name}"></option>
+        </select>
+        <p th:replace="~{fragments/parts :: error('engineerId')}"></p></div>
+      <th:block th:if="${!fixed}">
+        <div><label class="form-label" for="contractValue">Contract value, in Rs</label>
+          <input class="form-control" inputmode="decimal" th:field="*{contractValue}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('contractValue')}"></p></div>
+        <div><label class="form-label" for="startDate">Start date</label>
+          <input class="form-control" type="date" th:field="*{startDate}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('startDate')}"></p></div>
+        <div><label class="form-label" for="dueDate">Due date</label>
+          <input class="form-control" type="date" th:field="*{dueDate}" th:errorclass="is-invalid">
+          <p th:replace="~{fragments/parts :: error('dueDate')}"></p></div>
+      </th:block>
+      <!-- Sent so the form is complete. The server ignores any change to them. -->
+      <th:block th:if="${fixed}">
+        <input type="hidden" th:field="*{contractorId}"><input type="hidden" th:field="*{blockId}"><input type="hidden" th:field="*{contractValue}">
+        <input type="hidden" th:field="*{startDate}"><input type="hidden" th:field="*{dueDate}">
+      </th:block>
+    </div>
+    <div class="button-row">
+      <button type="submit" class="btn btn-primary">Save work</button>
+      <a class="btn btn-outline-primary" th:href="${work == null} ? @{/works} : @{/works/{id}(id=${work.id})}">Cancel</a>
+    </div>
+  </form>
+</div>
+</body>
+</html>
