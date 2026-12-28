@@ -4,9 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.security.DigestInputStream;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
@@ -18,16 +15,14 @@ import org.drda.passport.common.RuleException;
 import org.drda.passport.dispute.RecordMessage;
 import org.drda.passport.report.Report;
 import org.drda.passport.user.User;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.FileSystemResource;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
-/** Checks, stores and opens evidence. Files are kept outside the public folder. */
+/** Checks, stores and opens evidence. Files are kept in the database, never in a public folder. */
 @Service
 @Transactional
 public class EvidenceService {
@@ -62,12 +57,11 @@ public class EvidenceService {
     }
 
     private final EvidenceRepository evidence;
-    private final Path folder;
+    private final JdbcTemplate db;
 
-    public EvidenceService(EvidenceRepository evidence, @Value("${app.upload-dir}") Path folder)
-            throws IOException {
+    public EvidenceService(EvidenceRepository evidence, JdbcTemplate db) {
         this.evidence = evidence;
-        this.folder = Files.createDirectories(folder.toAbsolutePath().normalize());
+        this.db = db;
     }
 
     /** Browsers send one empty file when nothing was chosen. */
@@ -95,42 +89,39 @@ public class EvidenceService {
 
     @Transactional(readOnly = true)
     public Resource open(EvidenceFile file) {
-        Resource resource = new FileSystemResource(folder.resolve(file.getStoredName()));
-        if (!resource.exists()) {
+        List<byte[]> content = db.queryForList(
+                "SELECT content FROM evidence_contents WHERE evidence_id = ?", byte[].class, file.getId());
+        if (content.isEmpty()) {
             throw new NotFoundException();
         }
-        return resource;
+        return new ByteArrayResource(content.getFirst());
     }
 
+    /** The database removes the content together with the file's row. */
     public void remove(EvidenceFile file) {
         evidence.delete(file);
-        afterTransaction(TransactionSynchronization.STATUS_COMMITTED, folder.resolve(file.getStoredName()));
     }
 
     private void store(MultipartFile file, Report report, RecordMessage message, User uploader) {
         Kind kind = kindOf(file);
-        // The name on disk is random, so a name typed by a user never becomes a path.
-        String storedName = UUID.randomUUID() + kind.extension;
-        Path target = folder.resolve(storedName);
-        String fingerprint;
-        try (DigestInputStream content = new DigestInputStream(file.getInputStream(), sha256())) {
-            Files.copy(content, target);
-            fingerprint = HexFormat.of().formatHex(content.getMessageDigest().digest());
+        byte[] content;
+        try {
+            content = file.getBytes();
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        afterTransaction(TransactionSynchronization.STATUS_ROLLED_BACK, target);
 
         EvidenceFile saved = new EvidenceFile();
         saved.setReport(report);
         saved.setMessage(message);
         saved.setOriginalName(cleanName(file));
-        saved.setStoredName(storedName);
+        saved.setStoredName(UUID.randomUUID() + kind.extension);
         saved.setContentType(kind.contentType);
-        saved.setSha256(fingerprint);
+        saved.setSha256(HexFormat.of().formatHex(sha256().digest(content)));
         saved.setSizeBytes(file.getSize());
         saved.setUploadedBy(uploader);
         evidence.save(saved);
+        db.update("INSERT INTO evidence_contents (evidence_id, content) VALUES (?, ?)", saved.getId(), content);
     }
 
     private static MessageDigest sha256() {
@@ -166,21 +157,5 @@ public class EvidenceService {
             return "Evidence";
         }
         return name.length() > 200 ? name.substring(name.length() - 200) : name;
-    }
-
-    // Keeps the folder and the database in step when a save fails.
-    private static void afterTransaction(int wantedStatus, Path path) {
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCompletion(int status) {
-                if (status == wantedStatus) {
-                    try {
-                        Files.deleteIfExists(path);
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                }
-            }
-        });
     }
 }
