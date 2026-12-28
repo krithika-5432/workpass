@@ -20,7 +20,7 @@ import org.testcontainers.mysql.MySQLContainer;
  * Starts the whole application against a real, temporary MySQL in Docker.
  * Each test is rolled back, so tests cannot affect one another.
  */
-@SpringBootTest(properties = "app.upload-dir=target/test-uploads")
+@SpringBootTest
 @Testcontainers
 @Transactional
 class DatabaseTest {
@@ -54,10 +54,10 @@ class DatabaseTest {
     }
 
     @Test
-    void flywayCreatesAllNineteenTables() {
+    void flywayCreatesAllTwentyTables() {
         Integer tables = db.queryForObject("SELECT COUNT(*) FROM information_schema.tables "
                 + "WHERE table_schema = DATABASE() AND table_name <> 'flyway_schema_history'", Integer.class);
-        assertThat(tables).isEqualTo(19);
+        assertThat(tables).isEqualTo(20);
     }
 
     @Test
