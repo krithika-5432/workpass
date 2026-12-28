@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 
 /** A reference page for our design. It exists only in the demo profile. */
 @Controller
-@Profile("demo")
+@Profile("demo & !public")
 public class StyleGuideController {
 
     record ExampleWork(String title, String block, BigDecimal value, LocalDate dueDate,
