@@ -2,7 +2,7 @@
 
 **A fair, verified record of how contractors deliver public works.**
 
-**[Open the live website](https://workpass.up.railway.app)** &nbsp;|&nbsp; **[Read the documentation (PDF)](docs/WORKPASS-Documentation.pdf)** &nbsp;|&nbsp; **[Watch the demo video](video/WORKPASS-demo.mp4)**
+**[Open the live website](https://workpass.up.railway.app)** &nbsp;|&nbsp; **[Read the documentation (PDF)](documentation.pdf)** &nbsp;|&nbsp; **[Watch the demo video](video/WORKPASS-demo.mp4)**
 
 WORKPASS gives every contractor a digital passport. It shows the works they
 finished, delays, defects, penalties and a score out of 100. Every lost point has
