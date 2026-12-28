@@ -61,15 +61,17 @@ notifications, printable reports, CSV export and versions of the scoring rules.
 
 ## How it works
 
+```mermaid
 flowchart LR
-    A["Engineer records<br/>with evidence"] --> B{"Officer checks"}
-    B -- "Not clear" --> A
-    B -- "Verified" --> C["Score is<br/>recalculated"]
-    C --> D{"Contractor agrees?"}
-    D -- "Yes" --> E["Officials scan the QR<br/>and read the passport"]
-    D -- "No" --> F["Dispute: record<br/>is put on hold"]
-    F --> G["Another officer decides"]
+    A[Engineer records<br>with evidence] --> B{Officer checks}
+    B -- Not clear --> A
+    B -- Verified --> C[Score is<br>recalculated]
+    C --> D{Contractor agrees?}
+    D -- Yes --> E[Officials scan the QR<br>and read the passport]
+    D -- No --> F[Dispute: record<br>is put on hold]
+    F --> G[Another officer decides]
     G --> C
+```
 
 ## Who uses it
 
