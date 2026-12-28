@@ -17,7 +17,7 @@ import org.testcontainers.mysql.MySQLContainer;
  * Starts the whole website once, with the sample data and a temporary MySQL in
  * Docker. All web tests share it, so they start only one database.
  */
-@SpringBootTest(properties = "app.upload-dir=target/test-uploads")
+@SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("demo")
 public abstract class WebTest {
