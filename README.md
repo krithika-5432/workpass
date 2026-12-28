@@ -61,7 +61,6 @@ notifications, printable reports, CSV export and versions of the scoring rules.
 
 ## How it works
 
-```mermaid
 flowchart LR
     A[Engineer records<br>with evidence] --> B{Officer checks}
     B -- Not clear --> A
@@ -71,7 +70,6 @@ flowchart LR
     D -- No --> F[Dispute: record<br>is put on hold]
     F --> G[Another officer decides]
     G --> C
-```
 
 ## Who uses it
 
