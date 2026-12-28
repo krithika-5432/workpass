@@ -47,7 +47,6 @@ server:
         same-site: lax
 
 app:
-  upload-dir: uploads
   # The start of the address inside every QR code.
   public-url: ${APP_URL:http://localhost:8081}
   # Optional. When it is empty, the AI suggestion button is not shown.
@@ -71,3 +70,42 @@ spring:
 app:
   # The password of every sample account. It protects made-up data only.
   sample-password: passport-demo-2026
+
+---
+# Settings for "public", used together with "demo" on a public host such as Railway.
+# It stays below "demo" in this file, so these values win.
+spring:
+  config:
+    activate:
+      on-profile: public
+  datasource:
+    hikari:
+      # Closes unused connections, so a free host can let the website sleep.
+      maximum-pool-size: 5
+      minimum-idle: 0
+      idle-timeout: 60000
+  thymeleaf:
+    cache: true
+  web:
+    resources:
+      cache:
+        cachecontrol:
+          max-age: 1h
+
+server:
+  port: ${PORT:8081}
+  address: 0.0.0.0
+  # The host receives HTTPS and passes these two facts on. Without them, the
+  # rate limit would count all visitors as one computer.
+  tomcat:
+    remoteip:
+      remote-ip-header: X-Real-IP
+      protocol-header: X-Forwarded-Proto
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+app:
+  # No default on purpose. The website does not start until the host has its own password.
+  sample-password: ${SAMPLE_PASSWORD}
