@@ -1,0 +1,10 @@
+# Not needed on the server
+.git
+.claude
+.env
+target
+uploads
+video
+docs
+scripts
+src/test
